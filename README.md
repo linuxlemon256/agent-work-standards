@@ -79,3 +79,9 @@ Copy-Item ".\templates\reuseresource\*" "$HOME\.reuseresource\" -Force
 
 - 通过 CC Switch 安装：在 CC Switch 中取消勾选或移除该 Skill 与对应 Prompt；
 - 手动安装：删除上述 `skills/agent-work-standards/` 目录与全局规则中的对应文件/段落即可。
+
+---
+
+## License
+
+[MIT](./LICENSE)
