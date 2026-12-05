@@ -1,0 +1,7 @@
+# UI Design and Verification
+
+Use this reference for new pages, application screens, and interactive components, and for changes to layout or visual style.
+
+1. **Set the direction.** Before editing, describe the users, primary action, visual tone, and one design decision that reflects the product in no more than five lines. Check the existing brand, components, and design tokens. Add shared values for color, typography, or spacing where needed. Follow the existing visual system for a small refresh. Preserve the agreed content and behavior in a redesign.
+2. **List the states to check.** Cover keyboard focus, hover, disabled, loading, empty, error, and long-content states as applicable to the component. Verify that the primary workflow works with the keyboard. Check contrast, field labels, touch target sizes, image alternatives, and reduced-motion settings where applicable.
+3. **Verify with screenshots.** For responsive pages, capture viewports around 1440 px and 390 px wide by default, or use the project's breakpoints. Check information hierarchy, text clipping, the primary action, and unexpected horizontal scrolling against the design direction. After making fixes, repeat the captures under the same conditions. Record the page URL, viewport dimensions, screenshot paths, and any remaining issues. For native or fixed-size interfaces, verify against the target device specifications.

@@ -1,274 +1,259 @@
-# `.reuseresource` 依赖库登记标准
+# Local resource registry
 
-记录本机**已下载的依赖库**及其位置（wheel、conda 包、预编译二进制、源码包）。
-装环境前先查这里，避免重复下载——PyTorch + CUDA 这类动辄 2GB+，重下一次半小时。
+Record downloaded dependencies and their local paths, including wheels, conda packages, prebuilt binaries, and source archives. Check this registry before setting up an environment. Reusing a PyTorch and CUDA download, for example, can save more than 2 GB of traffic and half an hour.
 
-## 目录结构
+## Directory layout
 
 ```text
 ~/.reuseresource/
-├─ README.md      ← 本标准
-├─ _template.md   ← 新建条目时复制
-├─ python/        ← torch-2.5.1-cu121.md、numpy-2.1.3.md
-├─ native/        ← cuda-12.1.md、ffmpeg-7.1.md
-├─ models/        ← 模型权重（大文件只记路径）
-├─ images/        ← 图片分支（见下）
-├─ services/      ← 本地服务（端口、启停命令）
-├─ projects/      ← 可复用的项目骨架/模板
-├─ issues/        ← 踩坑与修复记录
-└─ _backup/       ← 免审模式的复原点（时间戳子目录，保留 7 天）
+|-- README.md      # This reference
+|-- _template.md   # Dependency entry template
+|-- python/        # torch-2.5.1-cu121.md, numpy-2.1.3.md
+|-- native/        # cuda-12.1.md, ffmpeg-7.1.md
+|-- models/        # Model weights. Record paths for large files
+|-- images/        # Image assets
+|-- services/      # Local services, ports, and start/stop commands
+|-- projects/      # Reusable project skeletons and templates
+|-- issues/        # Issues and verified fixes
+`-- _backup/       # Review exemption recovery points. Keep timestamped entries for seven days
 ```
 
-分类目录固定：`python/`、`native/`、`models/`、`images/`、`services/`、`projects/`、`issues/`；新增分类先在本文件登记。
+The registry categories are `python/`, `native/`, `models/`, `images/`, `services/`, `projects/`, and `issues/`. Document a new category here before creating it.
 
-## 文件命名
+## Entry filenames
 
-`<包名>-<版本>[-<变体>].md`，全小写 kebab-case：
+Use lowercase kebab-case in `<package>-<version>[-<variant>].md`.
 
 - `torch-2.5.1-cu121.md`
 - `torch-2.5.1-cpu.md`
 - `ffmpeg-7.1.md`
-- 同名多平台：`numpy-2.1.3-win64.md`、`numpy-2.1.3-linux64.md`
+- For the same package on multiple platforms, use entries such as `numpy-2.1.3-win64.md` and `numpy-2.1.3-linux64.md`.
 
-## 单文件格式
+## Dependency entry format
 
 ```markdown
 # torch 2.5.1+cu121
 
-- 包名: torch
-- 版本: 2.5.1+cu121
-- 变体: cu121
-- 平台标签: cp311-win_amd64
-- 路径: <cache-dir>/wheels/torch-2.5.1+cu121-cp311-cp311-win_amd64.whl
-- 安装位置: <project>/.venv/Lib/site-packages/torch
-- 大小: 2.4 GB
+- Package: torch
+- Version: 2.5.1+cu121
+- Variant: cu121
+- Platform: cp311-win_amd64
+- Path: <cache-dir>/wheels/torch-2.5.1+cu121-cp311-cp311-win_amd64.whl
+- Install Location: <project>/.venv/Lib/site-packages/torch
+- Size: 2.4 GB
 - SHA256: 3f9c...e8a1
-- 来源: https://download.pytorch.org/whl/cu121
-- 依赖: torchvision 0.20.1+cu121、torchaudio 2.5.1+cu121
-- 许可: BSD-3-Clause
-- 记录时间: 2026-11-28
-- 状态: 可用
-- 复用: pip install --no-index --find-links <cache-dir>/wheels torch==2.5.1+cu121
+- Source: https://download.pytorch.org/whl/cu121
+- Dependencies: torchvision 0.20.1+cu121, torchaudio 2.5.1+cu121
+- License: BSD-3-Clause
+- Recorded On: 2026-11-28
+- Status: Available
+- Reuse: pip install --no-index --find-links <cache-dir>/wheels torch==2.5.1+cu121
 ```
 
-**字段规则**：
-
-| 字段 | 必填 | 说明 |
+| Field | Required | Meaning |
 |---|---|---|
-| `包名` | ✅ | import 名或官方包名（`torch`、`numpy`、`ffmpeg`） |
-| `版本` | ✅ | 完整版本号，含本地版本（`2.5.1+cu121`） |
-| `平台标签` | ✅ | Python 标签或系统架构（`cp311-win_amd64`、`win64`、`linux-x64`） |
-| `路径` | ✅ | 已下载文件（wheel/tar/zip）的绝对路径 |
-| `记录时间` | ✅ | `YYYY-MM-DD`，每次更新都改 |
-| `状态` | ✅ | `可用` / `缺失` / `部分缺失` / `重复` |
-| `变体` | ❌ | `cu121` / `cu124` / `cpu` / `mkl` / `none` |
-| `安装位置` | ❌ | 已装进哪个 venv / site-packages |
-| `大小` | ❌ | 文件体积，用于判断是否需要重下 |
-| `SHA256` | ❌ | 校验和，防半截包；有就必填 |
-| `来源` | ❌ | 下载 URL 或索引地址 |
-| `依赖` | ❌ | 配套包及版本（torchvision 必须跟 torch 对齐） |
-| `许可` | ❌ | 商用前看 |
-| `记录者` | ❌ | 建议填（模型名或会话标签），便于追溯；老条目可缺 |
-| `复用` | ❌ | 一条可直接执行的安装命令 |
-| `备注` | ❌ | 修订记录、限制、异常说明 |
-| `最近使用` | ❌ | `YYYY-MM-DD`，本次任务实际用到时更新，供 LRU 清理参考 |
+| `Package` | Yes | Import name or official package name, such as `torch`, `numpy`, or `ffmpeg` |
+| `Version` | Yes | Full version, including the local version suffix, such as `2.5.1+cu121` |
+| `Platform` | Yes | Python tag or system architecture, such as `cp311-win_amd64`, `win64`, or `linux-x64` |
+| `Path` | Yes | Absolute path to the downloaded wheel, tar, or zip |
+| `Recorded On` | Yes | `YYYY-MM-DD`. Update when revising the entry |
+| `Status` | Yes | `Available`, `Missing`, `Partially Missing`, or `Duplicate` |
+| `Variant` | No | `cu121`, `cu124`, `cpu`, `mkl`, or `none` |
+| `Install Location` | No | The venv or site-packages directory containing the installed package |
+| `Size` | No | File size, used when deciding whether to download again |
+| `SHA256` | If available | Checksum to detect incomplete or corrupt downloads. Required for new downloads |
+| `Source` | No | Download URL or package index |
+| `Dependencies` | No | Related packages and versions. Match torchvision to torch |
+| `License` | No | Check before commercial use |
+| `Recorded By` | No | Model name or session label. Older entries may omit it |
+| `Reuse` | No | A runnable installation command |
+| `Notes` | No | Revision history, limitations, or anomalies |
+| `Last Used` | No | `YYYY-MM-DD`. Update when used to help identify the least recently used items |
 
-## 写入规则
+### Write entries
 
-1. **下载前先查**：按包名搜目录，同包名看 `版本` + `平台标签` 是否匹配当前环境。
-2. **下载后先算 SHA256 再登记**，别先装后记。
-3. 一条目 = 一个版本 + 一个平台；多版本多文件，不合并。
-4. `路径` 与 `安装位置` 分开记：前者是下载的 whl，后者是装进去的目录。
-5. 删文件同步改 `状态`，别留"可用"的僵尸条目。
-6. 大文件不复制进项目：装的时候用 `--find-links` 指向登记路径。
+1. Check for the package before downloading. Verify that the version and platform match the current environment.
+2. Compute SHA256 after downloading and before registering or installing.
+3. Use one entry per version and platform. Keep other versions in separate files.
+4. Record `Path` for the downloaded artifact and `Install Location` for its installed directory.
+5. Update `Status` when the backing file is removed.
+6. Keep large files outside the project. Point `--find-links` at the registered local directory when installing.
 
-## 查询顺序（装依赖前必走）
+### Look up dependencies before installing
 
-1. 按包名搜 `.reuseresource`（文件名即包名，`Get-ChildItem -Filter 'torch-*'`）。
-2. 命中 → 比对 `平台标签`/`变体` 与当前 `python -V`、系统架构、CUDA 版本。
-3. 匹配 → 直接用 `复用` 里的命令装，不重下。
-4. 不匹配 → 找其他变体 → 都没有才下载。
-5. 下载完成 → 算 SHA256 → 登记 → 再装。
+1. Search by package name in `.reuseresource`. Use a filename filter such as `Get-ChildItem -Filter 'torch-*'`.
+2. Compare `Platform` and `Variant` with `python -V`, the system architecture, and the CUDA version.
+3. If they match, use the `Reuse` command and keep the existing download.
+4. If they differ, check other variants before downloading.
+5. After a new download, compute SHA256, register the artifact, then install.
 
-## 复用命令示例
+### Reuse examples
 
 ```powershell
-# 离线安装已下载的 wheel
+# Install a downloaded wheel offline
 pip install --no-index --find-links <cache-dir>/wheels torch==2.5.1+cu121
 
-# 从源码包安装
+# Install a source archive
 pip install <cache-dir>/wheels/somepkg-1.2.3.tar.gz
 
-# conda 离线包
+# Install an offline conda package
 conda install --offline <cache-dir>/conda/cudatoolkit-12.1.0.tar.bz2
 ```
 
-## 自检
+### Final checks
 
-- [ ] 装依赖前查过 `.reuseresource`，没重复下载同版本同平台
-- [ ] 新下载的库已登记 `路径`、`SHA256`、`平台标签`
-- [ ] 状态与磁盘一致，无僵尸条目
+- [ ] Checked `.reuseresource` before installing dependencies and avoided duplicate downloads for the same version and platform.
+- [ ] Registered new downloads with `Path`, `SHA256`, and `Platform`.
+- [ ] Confirmed that entries reflect the files on disk.
 
-## 自动登记
+### Register reusable discoveries
 
-扫描中发现可复用的依赖库，不必等本次任务用到，直接建条目：
+Record a reusable dependency when you find it, even when this task does not use it. A read-only task reports discoveries without writing to the registry.
 
-1. 直接写 `<包名>-<版本>[-<变体>].md`，字段按上表填，能拿到的都填。
-2. 拿不到 SHA256 时先记 `大小` 与 `路径`，并在 `备注` 写「未校验」，不阻塞。
-3. 同包名 + 版本 + 平台已存在 → 跳过，不改原条目；版本不同 → 新增文件，不覆盖。
-4. 只登记路径，**不复制、不移动、不删除**已有文件。
-5. 在回复里单列「新增登记」清单：包名 / 版本 / 平台 / 路径，一条一行。
-6. **用过的也补登记**：任务实际用到的资源，表里没有就补条目；已有条目只更新 `最近使用`，不重复建。服务类条目另记端口、启动命令、关闭命令。
+1. Create `<package>-<version>[-<variant>].md` and fill in the available fields.
+2. If SHA256 is unavailable for a discovered artifact, record `Size` and `Path` and mark it unverified in `Notes`.
+3. Skip an existing entry for the same package, version, and platform. Create a separate file for a different version and preserve the old one.
+4. Record the path and leave the existing files in place.
+5. List newly registered entries in the response, one line per package, version, platform, and path.
+6. Register any unlisted resource the task used. For an existing entry, update only `Last Used`. Track a service's port and start/stop commands as service information.
 
-## 图片资源分支
+## Image assets
 
 ```text
 .reuseresource/
-└─ images/
-   ├─ generated/    ← 自己生成的图（SD / 脚本 / 渲染）
-   ├─ refs/         ← 参考素材、素材图
-   └─ screenshots/  ← 界面截图、渲染结果截图
+`-- images/
+    |-- generated/    # Images generated by SD, scripts, or rendering
+    |-- refs/         # Reference images and assets
+    `-- screenshots/  # UI screenshots and rendered results
 ```
 
-### 规则
+1. Save successful generation output under `images/generated/`. Keep generated files out of the project root, desktop, and downloads folder.
+2. Use lowercase kebab-case in `<category>-<subject>-<yyyymmdd>-<nn>.<ext>`, such as `gen-sample-20261128-01.png`.
+3. Add a matching Markdown metadata file for each image or batch. Use suffixes such as `-01` and `-02` for related images and consolidate shared metadata in one file.
+4. When a project needs an image, copy it from the registry to `assets/` or reference its absolute path. Keep project images in the project unless explicitly identified as reusable assets.
+5. Check `images/generated/` for the same prompt and seed before generating. Reuse the existing image if present.
+6. Compress images larger than 10 MB and avoid keeping duplicate copies.
 
-1. 生成成功后**先落 `images/generated/`**，不在项目根、桌面、下载目录留散图。
-2. 命名 `<类别>-<主题>-<yyyymmdd>-<nn>.<ext>`，全小写 kebab-case：`gen-sample-20261128-01.png`。
-3. 每张（或每批）配一条**同名 `.md`** 元数据；同源多张用 `-01`、`-02` 区分，元数据合并一份。
-4. 项目里要用图：从 registry **复制**进项目 `assets/`，或直接引用绝对路径；不反向把项目图搬进 registry（除非明确是可复用素材）。
-5. 出图前先查 `images/generated/` 有没有**同 prompt + 同 seed** 的旧图，有就复用。
-6. 大于 10MB 的图先压缩；不重复存同一张图的多个副本。
-
-### 图片元数据模板
+### Image metadata example
 
 ```markdown
 # gen-sample-20261128-01
 
-- 类型: 生成
-- 路径: ~/.reuseresource/images/generated/gen-sample-20261128-01.png
-- 尺寸: 832x1216
-- 大小: 1.2 MB
-- 提示词: <完整正向提示词>
-- 负向: <负向提示词>
-- 模型: <模型名>
-- LoRA: 无
-- 采样: DPM++ 2M, steps 22, cfg 7
-- 种子: 1234567890
-- 工具: sd_txt2img
-- 记录时间: 2026-11-28
-- 状态: 可用
-- 备注: 示例记录
+- Type: Generated
+- Path: ~/.reuseresource/images/generated/gen-sample-20261128-01.png
+- Dimensions: 832x1216
+- Size: 1.2 MB
+- Prompt: <full positive prompt>
+- Negative Prompt: <negative prompt>
+- Model: <model name>
+- LoRA: None
+- Sampling: DPM++ 2M, steps 22, cfg 7
+- Seed: 1234567890
+- Tool: sd_txt2img
+- Recorded On: 2026-11-28
+- Status: Available
+- Notes: Example entry
 ```
 
-字段必填：`类型`、`路径`、`尺寸`、`记录时间`、`状态`；生成图另加 `提示词`、`模型`、`种子`（缺了就不可复现）。
+Required fields are `Type`, `Path`, `Dimensions`, `Recorded On`, and `Status`. Generated images also need `Prompt`, `Model`, and `Seed` for reproducibility.
 
-## 多模型协作
+## Coordinate multiple agents
 
-本目录由多个模型 / 会话按本标准共同登记。约定：
+1. Fill missing fields, correct paths, and update the version, size, or status after verification. Report the previous and new values in the response. During parallel work, only the main agent writes to the registry.
+2. Leave entries and other agents' files in place. Mark obsolete entries `Missing` or `Duplicate` and record the date.
+3. Document new categories in this README before creating their directories.
+4. For duplicate entries with the same package, version, and platform, keep the entry with the valid path. Mark the other `Status: Duplicate` and add a note pointing to the valid entry.
+5. Older entries may omit fields such as `Recorded By` or `Last Used`. The checker also reads legacy Chinese field labels. Use the English fields in the current template for new entries.
 
-1. **可以改**：任何条目都能改字段——补全缺项、修正路径、更新版本/大小/状态。改完**必须在回复里说明**「登记更新：旧 → 新」。
-2. **仍然禁止**：删除条目、改名、搬移别人的文件；确实失效只把 `状态` 改成 `缺失` 或 `重复` 并注明日期。
-3. **分类固定**：`python/`、`native/`、`models/`、`images/`、`services/`、`projects/`、`issues/`；要新增分类先在 README 登记，再建目录。
-4. **重复处理**：同包名 + 版本 + 平台出现两条时，保留路径有效的那条，另一条标 `状态: 重复`，备注写「见 <文件名>」，不删。
-5. **老条目兼容**：缺 `记录者`、`最近使用` 等新字段不影响读取；新写条目按最新 `_template.md` 填。
+## Update entries when reuse reveals changes
 
-## 复用时发现变化
+1. Check `Path` with `Test-Path` and compare `Size`, `Version`, and `SHA256`. A mismatch indicates a change. Verify the source independently before accepting a new baseline.
+2. Update the affected `Version`, `Size`, `Path`, `Status`, and `Last Used` fields in place. Append a revision note with the model, date, and previous and new values.
+3. For another agent's entry, append the revision note and update only `Status` and `Last Used`. Preserve prompts, parameters, and structure.
+4. If a path no longer exists, search for the same name, read the project README, or ask the user. If found, update `Path` and note the old path. If it cannot be located, mark `Status: Missing`.
+5. For a reusable skeleton in `projects/`, update its entry point, directory layout, and dependency list when the structure changes.
+6. Describe changes explicitly in the response. For example, “Registry update: torch 2.5.1 to 2.6.0. Same path, size changed from 2.4 GB to 2.6 GB.”
 
-登记表会过期，复用前必须核验，发现变化就地更新：
+## Service entries
 
-1. **先核验**：`Test-Path` 路径 → 比对 `大小` / `版本` / `SHA256`，任一对不上就是变了。
-2. **变了就更新**：就地改 `版本`、`大小`、`路径`、`状态`、`最近使用`，并在条目末尾追加「修订记录（模型 · 日期 · 旧值 → 新值）」。
-3. **他人条目**：只追加修订记录 + 更新 `状态`、`最近使用`；不动提示词、参数、结构等实质内容。
-4. **路径失效**：先找新位置（同名目录搜索 / 看项目 README / 问用户），找到就更新 `路径` 并注明旧路径；找不到标 `状态: 缺失`。
-5. **项目骨架**（`projects/`）结构变了：同步更新条目里的入口、目录结构、依赖清单。
-6. **回复里明说**：「登记更新：torch 2.5.1 → 2.6.0（路径不变，2.4G → 2.6G）」，不默默改。
-
-## 服务登记
-
-占用端口的服务（本地起的、构建出来的）必须登记。字段只有 6 个，不加别的：
+Register local or built services that listen on a port using exactly six fields.
 
 ```markdown
 # 8188-comfyui
 
-- 端口: 8188
-- 模型: <model-or-session>
-- 服务名: comfyui
-- 进程内服务名: ComfyUI.exe
-- 服务类型: WebUI + HTTP API
-- 服务文件路径: <apps-dir>/ComfyUI/main.py
+- Port: 8188
+- Model: <model-or-session>
+- Service Name: comfyui
+- Process Name: ComfyUI.exe
+- Service Type: WebUI + HTTP API
+- Service Path: <apps-dir>/ComfyUI/main.py
 ```
 
-规则：
+1. Name each entry `services/<port>-<service-name>.md`.
+2. Register the service immediately after successful startup. If another service replaces it on the same port, retain the previous entry, append “Stopped. Replaced by `<new-file>`,” and create `<port>-<new-service-name>.md`.
+3. Before startup, check `services/` for entries on the same port and identify the current owner.
+4. Use the six fields shown. `Service Path` is the startup entry point, such as `main.py`, `start.ps1`, or an executable. The entry filename already identifies the registry location.
+5. After shutdown, retain the entry and append a “Stopped” revision note. Verify the port and process before reuse.
 
-1. 文件名 `services/<端口>-<服务名>.md`。
-2. 启动成功后立即登记；同一端口换服务**不覆盖不删除**：旧条目末尾追加「已停止，由 `<新文件>` 接替」，新服务另建 `<端口>-<新服务名>.md`。
-3. 起服务前先查 `services/` 有无同端口条目，有就先确认是谁在占。
-4. 只写这 6 项，不扩字段。`服务文件路径` 填服务的启动入口（`main.py`、`start.ps1`、`.exe`）；登记文件自身路径由文件名 `services/<端口>-<服务名>.md` 体现，不另写。
-5. 停掉后条目保留并追加「已停止」修订记录，不删；下次复用前按核验规则确认端口与进程。
+## What to register
 
-## 登记触发条件
+Register artifacts in these categories when they are likely to be reused.
 
-只要落在下面四类里，且**以后还有可能复用**，就登记：
-
-| 来源 | 举例 | 落到哪 |
+| Source | Examples | Registry directory |
 |---|---|---|
-| **自己构建的** | 写好的脚本、可复用项目骨架、起的服务、生成的图 | `projects/` / `services/` / `images/` |
-| **下载的** | wheel、conda 包、模型权重、二进制、素材 | `python/` / `native/` / `models/` / `images/` |
-| **安装的** | 装进 venv 的库、装到本机的工具 | `python/` / `native/`（带 `安装位置`） |
-| **途中遇到的** | 在项目/缓存/系统里发现的现成资源 | 按类型归入上面任一分区 |
+| Built | Scripts, reusable skeletons, local services, generated images | `projects/`, `services/`, `images/` |
+| Downloaded | Wheels, conda packages, model weights, binaries, assets | `python/`, `native/`, `models/`, `images/` |
+| Installed | Libraries in a venv, local tools | `python/` or `native/` with `Install Location` |
+| Discovered | Reusable resources in the project, caches, or system | The directory for the resource type |
 
-判断标准一句话：**下次还能省一次下载、一次安装、一次重写的，就登记。** 一次性产物（日志、临时文件、跑完即弃的中间结果）不登记。
+Record resources that could avoid a future build, installation, or download. Leave out one-off logs, temporary files, and disposable intermediate outputs.
 
-## 模型资源（`models/`）
+## Model entries
 
-下载或本机已有的大模型权重（LLM / 画图 / 语音 / 视觉 / 嵌入）统一记 **7 个字段**：
+Record local and downloaded weights for language, image, speech, vision, multimodal, and embedding models using seven fields.
 
 ```markdown
 # qwen2.5-7b-instruct-q4km
 
-- 模型名: qwen2.5-7b-instruct
-- 模型类型: 文本
-- 适用架构: Llama 3.x / GGUF (llama.cpp)
-- 依托底模: 无
-- 量化位: Q4_K_M (GGUF)
-- 大小: 4.7 GB
-- 路径: <models-dir>/qwen2.5-7b-instruct-Q4_K_M.gguf
+- Model: qwen2.5-7b-instruct
+- Model Type: Text
+- Architecture: Llama 3.x / GGUF (llama.cpp)
+- Base Model: None
+- Quantization: Q4_K_M (GGUF)
+- Size: 4.7 GB
+- Path: <models-dir>/qwen2.5-7b-instruct-Q4_K_M.gguf
 ```
 
-规则：
+1. Use one file per model at `models/<model>-<quantization>.md` in lowercase kebab-case.
+2. Use `Text`, `Image`, `Speech`, `Vision`, `Multimodal`, or `Embedding` for `Model Type`.
+3. In `Architecture`, record the supported architecture or pipeline, such as `SD1.5`, `SDXL`, `Flux`, `Llama 3.x`, `GGUF (llama.cpp)`, or `ONNX Runtime`. If unsure, record the one you verified.
+4. For a LoRA, adapter, VAE, text encoder, or other supplemental weights, `Base Model` must identify the required model or weights filename. Use `None` for a standalone model.
+5. Include the format in `Quantization`, such as `Q4_K_M (GGUF)`, `fp16 (safetensors)`, `bf16`, or `int8 (ONNX)`.
+6. Use actual size in GB to assess disk and VRAM requirements.
+7. `Path` must identify the actual weights rather than a cache symlink. For sharded weights, use the directory containing the first shard.
+8. Older model entries that use package, version, and platform fields remain valid. The checker recognizes both schemas.
 
-1. 一模型一文件：`models/<模型名>-<量化>.md`，全小写 kebab-case。
-2. `模型类型` 取值固定：`文本` / `画图` / `语音` / `视觉` / `多模态` / `嵌入`。
-3. `适用架构` 写能跑它的架构/管线：`SD1.5`、`SDXL`、`Flux`、`Llama 3.x`、`GGUF (llama.cpp)`、`ONNX Runtime` 等；拿不准就写实际验证过的那个。
-4. `依托底模`：LoRA / adapter / VAE / text encoder 这类附属权重**必填**它所依赖的底模（写底模模型名或权重文件名）；能独立跑的模型写 `无`。
-5. `量化位` 写清格式：`Q4_K_M (GGUF)`、`fp16 (safetensors)`、`bf16`、`int8 (ONNX)`。
-6. `大小` 写实际体积（GB），用来判断显存/磁盘放不放得下。
-7. `路径` 必须是**权重文件本体**，不是目录、不是缓存软链；多分片写第一片所在目录。
-8. 老条目里的 `包名 / 版本 / 平台标签` 保留有效，检索时两组字段都认。
+## Issues and verified fixes
 
-## 问题与修复（`issues/`）
-
-踩过的坑与修法。**报错原文也要抄进来**，下次按关键词才搜得到。
+Record the original error text so later searches can find the issue by keyword.
 
 ```markdown
-# PowerShell 5.1 读无 BOM 的 UTF-8 脚本报语法错
+# PowerShell 5.1 fails to parse UTF-8 scripts without a BOM
 
-- 问题: 报错原文 + 现象（可搜关键词都写上）
-- 环境: 系统 / 工具版本 / 路径
-- 原因: 根因一句话
-- 修复: 可直接照做的命令或步骤
-- 验证: 怎么确认修好了
-- 状态: 已修复 / 已绕过 / 未解决
-- 相关路径: 涉及的脚本/配置/文件
-- 记录者: 模型或会话标签
-- 记录时间: YYYY-MM-DD
+- Issue: <original error and symptoms, including searchable keywords>
+- Environment: <operating system, tool versions, and paths>
+- Cause: <one-sentence root cause>
+- Fix: <runnable command or specific steps>
+- Verification: <how to confirm the fix>
+- Status: <Fixed / Worked Around / Unresolved>
+- Related Paths: <affected scripts, configuration, or files>
+- Recorded By: <model or session label>
+- Recorded On: YYYY-MM-DD
 ```
 
-规则：
-
-1. 文件名 `<短描述>-<关键词>.md`，英文 kebab-case，把报错关键词写进名字。
-2. 报错原文照抄，超长截断到 20 行并标注。
-3. `修复` 必须是能直接执行的命令或明确步骤；"调一下就好"不算。
-4. 同一问题复发 → 原文件追加「复发记录（日期·环境变化）」，不新建文件。
-5. 只是绕过就写 `状态: 已绕过`，并写清绕法；解决不了写 `未解决` + 卡点。
-6. **排查任何报错前先搜 issues**：`check-resources.ps1 -Name <报错关键词>` 已包含这一步。
+1. Use `<short-description>-<keyword>.md` in English kebab-case. Include the error keyword in the filename.
+2. Copy the exact error text. Truncate unusually long output at 20 lines and indicate the truncation.
+3. Provide a runnable command or specific steps in `Fix`.
+4. If the issue recurs, append a recurrence note with the date and environment changes to the existing file.
+5. Mark workarounds `Status: Worked Around` and record the steps. If it cannot be fixed, mark `Unresolved` and explain the blocker.
+6. Search `issues/` before troubleshooting. `check-resources.ps1 -Name <error-keyword>` includes this lookup.

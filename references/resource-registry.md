@@ -1,79 +1,78 @@
-# 资源与本机服务复用登记（细则）
+# Resource registry and local service reuse
 
-> 涉及**安装依赖、下载模型/大文件、启停本地服务、生成/收集图片素材、或读写 `~/.reuseresource/` 登记表**前必读。
-> 模板与字段标准见 `<登记表>/README.md`（若本机未初始化登记表，参照本仓库 `templates/reuseresource/`）。
+Read this reference before **installing dependencies, downloading models or large files, starting or stopping local services, generating or collecting image assets, or reading or writing `~/.reuseresource/`**.
 
-## 本机服务探测与闭环管理
+See `<registry>/README.md` for templates and field definitions. If the local registry has not been initialized, use `templates/reuseresource/` in this repository.
 
-缺能力时优先复用本机已有服务，探测必须只读（不改对方配置、不停别人进程、不连非本机远程服务）。
+## Discover and manage local services
 
-- **常查方向与常见端口**：
-  - 绘图/图像：ComfyUI（`127.0.0.1:8188`）、SD WebUI / A1111（`:7860`）、本地 sd-bridge
-  - 本地大模型：Ollama（`:11434`）、LM Studio（`:1234`）、vLLM（`:8000`）
-  - 语音：本地 ASR/TTS、whisper
-  - 其他：OCR、数据库（`:5432`/`:3306`/`:6379`）、浏览器自动化（`:9222`）、LibreOffice
-- **探健康**：调用只读 API（如 ComfyUI `/system_stats`、SD WebUI `/sdapi/v1/options`、Ollama `/api/tags`），并核验进程归属后复用。
-- **拉起与安装**：
-  - 已安装未启动 → 用原目录、原启动方式拉起（后台作业，记 job id），不重装、不重下模型、不换目录。
-  - 确实没有 → 才安装，并提前说明要下什么、多大、多久。
-- **自己拉起的服务必须闭环**：
-  - 启动时记录端口、PID/作业号、启动命令。
-  - 结束或交付前核验实例身份后关闭，并验端口释放（`Get-NetTCPConnection -LocalPort <port>` 为空 / `ss -lntp` 无记录；用户明确要求常驻的除外）。
-  - 中断失败也要清理，脚本用 `try/finally` 兜底；只关自己起的；关不掉就报端口、PID 和手动关闭命令。
-- **占端口的服务必须登记**：
-  - 启动成功后按 **6 字段** 登记至 `<登记表>/services/`（模板 `<登记表>/_service-template.md`）：端口、模型、服务名、进程内服务名、服务类型、服务文件路径。
-  - 同端口换服务时**不覆盖不删除**：旧条目末尾追加「已停止，由 `<新文件>` 接替」，新服务另建 `<端口>-<新服务名>.md`。
-  - 交付说明写明依赖了哪个外部服务、地址端口、启动方式。
+When you need a capability, look for an existing local service first. Discovery is read-only. Leave other services' configurations and processes alone and limit probes to the local machine.
 
-## 依赖、模型与素材登记铁律
+- **Common services and ports**
+  - Images: ComfyUI (`127.0.0.1:8188`), SD WebUI / A1111 (`:7860`), local sd-bridge.
+  - Local language models: Ollama (`:11434`), LM Studio (`:1234`), vLLM (`:8000`).
+  - Speech: local ASR/TTS and Whisper.
+  - Other: OCR, databases (`:5432`, `:3306`, `:6379`), browser automation (`:9222`), and LibreOffice.
+- **Check health.** Use a read-only endpoint such as ComfyUI `/system_stats`, SD WebUI `/sdapi/v1/options`, or Ollama `/api/tags`. Verify process ownership before reuse.
+- **Start or install.**
+  - If installed but stopped, start it from its original directory with its existing startup method. Run it in the background and record the job ID. Keep the existing installation and model files.
+  - Install only if no local copy exists. Before downloading, state what will be downloaded, its size, and how long it will take.
+- **Clean up services you start.**
+  - At startup, record the port, PID or job ID, and command.
+  - Before finishing or handing off, verify the instance's identity, stop it, and confirm the port is free. Use `Get-NetTCPConnection -LocalPort <port>` or check `ss -lntp` for the port. Leave the service running when the user explicitly requests it.
+  - Clean up even after interruption or failure. Scripts should use `try/finally`. Stop only instances you started. If a service cannot be stopped, report the port, PID, and manual stop command.
+- **Register services that use a port.**
+  - After successful startup, add an entry to `<registry>/services/` using the six fields in `<registry>/_service-template.md`: Port, Model, Service Name, Process Name, Service Type, and Service Path.
+  - When a different service takes the same port, keep the previous entry. Append “Stopped. Replaced by `<new-file>`” and create `<port>-<new-service-name>.md` for the replacement.
+  - In delivery notes, list any external service dependency, its address and port, and how it starts.
 
-> **装前必查 → 核验再复用 → 没有才下 → 下完算 SHA256 必填 → 途中见到/用过按规则登记。**
+## Register dependencies, models, and assets
 
-### 1. 查找与复用流程
+Check before installing, verify before reuse, download only if absent, then compute and record SHA256. Register reusable resources found or used during the task as described below.
 
-- 装任何依赖库前（wheel / conda 包 / 预编译二进制 / 模型权重）先查 `<登记表>/python|native|models|images`；文件名即包名（如 `torch-2.5.1-cu121.md`）。
-- 命中后还须比对 `平台标签` 与 `变体`（Python 版本、架构、CUDA），不匹配视同未命中。
-- **复用前必须核验完整性**：先 `Test-Path` 并比对 `版本` / `大小` / `SHA256`。
-  - **校验通过**：用条目里的 `复用` 命令离线装（如 `pip install --no-index --find-links <目录>`）或指向已装位置，不重下不重装；同包多版本共存，不覆盖旧条目；大文件不复制进项目。
-  - **校验不符（文件变更/损坏/来源存疑）**：**先停用、禁止直接复用**，独立核验文件来源与合法性；确认合法后才按写规则更新登记并在回复写明「登记更新：旧 → 新」，绝不把异常文件顺手登记成新基线。
-- 未命中登记表 → 扫常见本机缓存（HF cache、pip/npm cache、本地包缓存目录）→ 均无再下载。
-- 下载后**先算 SHA256 再登记**：一包一版本一 `.md`，照 `<登记表>/_template.md` 填；启用登记表时，未登记视为任务未完成。
+### 1. Find and reuse resources
 
-### 2. 发现即登记与用过补登记
+- Before installing a wheel, conda package, prebuilt binary, model weights, or other dependency, search `<registry>/python|native|models|images`. Filenames identify the package, as in `torch-2.5.1-cu121.md`.
+- Match `Platform` and `Variant` against the Python version, architecture, and CUDA version. Treat a mismatch as a miss.
+- **Verify integrity before reuse.** Use `Test-Path` and compare `Version`, `Size`, and `SHA256`.
+  - If verification passes, use the entry's `Reuse` command for offline installation, such as `pip install --no-index --find-links <directory>`, or point to the existing installation. Avoid duplicate downloads, unnecessary reinstalls, overwriting older entries, and copying large files into the project.
+  - If the file changed, is damaged, or has an uncertain origin, stop using it. Verify its origin and legitimacy independently before updating the record. Report the previous and new values. Keep the original baseline until verification succeeds.
+- If the registry has no match, check the Hugging Face, pip, npm, and other local package caches. Download only after those checks find nothing suitable.
+- Compute **SHA256 before registering a download**. Create one Markdown entry per package and version from `<registry>/_template.md`. If the registry is enabled, the task remains incomplete until registration is done.
 
-- **发现即登记**：途中扫到可复用的依赖（whl、HF/Ollama 缓存、模型权重、离线包），即使本次没用上也应登记，并在回复中单列「新增登记：文件 → 包名/版本/平台」；同包同版本同平台已存在则跳过并说明；路径不存在不登记。
-- **只读任务豁免**：纯只读任务途中发现可复用资源时**仅在回复中报告，不写登记表**，避免产生根外写入副作用。
-- **用过补登记**：本次实际用到但表里没有的，收尾前补登记（只读任务除外）；已有条目仅更新 `最近使用`。
+### 2. Register discovered and used resources
 
-### 3. 写入与并发规则（唯一口径）
+- **Record discoveries.** Log reusable dependencies found along the way, even when unused, such as wheels, Hugging Face or Ollama caches, model weights, and offline packages. List new entries in the response with the filename, package, version, and platform. Skip and report entries that already match the package, version, and platform. Register only existing paths.
+- **Keep read-only tasks read-only.** Mention discoveries in the response without writing to the registry.
+- **Record resources used.** Before finishing, add a missing entry for resources the task actually used, except in read-only tasks. For existing entries, update only `Last Used`.
 
-- **单点写入防并发**：多子代理并行时，**仅主代理统一写入 `<登记表>/`**，子代理只回报发现/新增清单，避免并发覆盖。
-- **可以改**：补全缺项、修正路径、更新版本/大小/状态（须先核验来源合法性）。
-- **改完要说**：回复里写「登记更新：旧 → 新」，不默默改。
-- **禁止**：删条目、改名、搬移别人的文件；失效只标 `状态: 缺失` 或 `重复`。
-- **冲突处理**：同包/同端口冲突保留有效条目，另一条标 `状态: 重复` 并备注指向，不删。
-- **新增分类**：新增分类目录前先在 `<登记表>/README.md` 登记。
+### 3. Write and coordinate registry updates
 
-### 4. 模型 7 字段登记标准
+- **One writer.** During parallel work, only the main agent writes to `<registry>/`. Subagents report discoveries or proposed additions to the main agent.
+- **Verify changes.** Fill missing fields, correct paths, and update the version, size, or status only after verifying the source's legitimacy. Report the old and new values.
+- **Preserve entries.** Keep existing entry names and other agents' files in place. Mark invalid entries as `Status: Missing` or `Status: Duplicate`. For duplicate packages or ports, keep the valid entry and point the duplicate to it.
+- **Document new categories.** Record a new category in `<registry>/README.md` before creating its directory.
 
-`<登记表>/models/` 下每条必须包含以下 7 项；下载模型前按「类型 + 架构 + 量化」匹配，同款已存在就不重下：
+### 4. Model entries require seven fields
 
-1. 模型名
-2. 模型类型（文本 / 画图 / 语音 / 视觉 / 多模态 / 嵌入）
-3. 适用架构（SDXL、SD1.5、Flux、Qwen-Image、Llama 3.x、GGUF、ONNX 等）
-4. 依托底模（LoRA / adapter / VAE 必填，独立模型写「无」）
-5. 量化位（如 `Q4_K_M (GGUF)`、`fp16 (safetensors)`）
-6. 大小
-7. 路径（权重本体；多分片写第一片目录）
+In `<registry>/models/`, record these seven fields. Before downloading, match by type, architecture, and quantization to avoid duplicates.
 
-### 5. 图片与素材归位标准
+1. Model
+2. Model Type (Text, Image, Speech, Vision, Multimodal, or Embedding)
+3. Architecture (for example, SDXL, SD1.5, Flux, Qwen-Image, Llama 3.x, GGUF, or ONNX)
+4. Base Model (required for LoRA, adapters, and VAEs, or `None` for standalone models)
+5. Quantization (for example, `Q4_K_M (GGUF)` or `fp16 (safetensors)`)
+6. Size
+7. Path (the weights file, or the directory containing the first shard for a sharded model)
 
-- 生成前先查 `<登记表>/images/generated/` 有无同 prompt + 同 seed 的旧图（有就复用）。
-- 一律归位至 `<登记表>/images/`：生成图进 `generated/`、截图进 `screenshots/`、素材进 `refs/`，命名 `<类别>-<主题>-<yyyymmdd>-<nn>`，并配同名 `.md` 元数据（提示词 / 模型 / 种子），标准见 `<登记表>/README.md`。
-- 项目需要使用时再复制进项目 `assets/`（图片允许复制一次并登记来源），不散落项目根、桌面或下载目录。
+### 5. Organize images and assets
 
-### 6. 踩坑与修复记录（`issues/`）
+- Before generating, search `<registry>/images/generated/` for an existing image with the same prompt and seed. Reuse it if found.
+- Store generated images in `<registry>/images/generated/`, screenshots in `screenshots/`, and references in `refs/`. Use `<category>-<subject>-<yyyymmdd>-<nn>` and a same-named Markdown metadata file containing the prompt, model, and seed. See `<registry>/README.md` for the metadata format.
+- When the project needs an image, copy it once into `assets/` and record the source. Keep images out of the project root, desktop, and downloads folder.
 
-- **排错前先查**：遇到报错或环境异常，先跑 `scripts/check-resources.ps1 -Name <报错关键词>`（含闸 0 问题库检索）或直接检索 `<登记表>/issues/`，命中则优先按已验证修复处理。
-- **验证后回写**：解决有复用价值的坑（非一次性拼写错）后，将报错原文、根因、可直接执行的修复步骤与验证方式写入 `<登记表>/issues/<短描述>-<关键词>.md`（字段模板见 `<登记表>/README.md`；仅主代理写入，纯只读任务仅报告不落盘）。
-- **复发与未解**：同一问题复发时在原文件追加「复发记录（日期 · 环境变化）」，不新建重复文件；仅绕过标 `状态: 已绕过`，未解决标 `未解决` 与卡点。
+### 6. Record issues and verified fixes
+
+- **Search before troubleshooting.** Run `scripts/check-resources.ps1 -Name <error-keyword>` or search `<registry>/issues/` directly. Prefer a verified fix if one matches.
+- **Record verified fixes.** When an issue is likely to recur, record the original error, root cause, runnable fix, and verification method under `<registry>/issues/<short-description>-<keyword>.md`. Get the field format from `<registry>/README.md`. Only the main agent writes entries. Report findings without writing during read-only tasks.
+- **Track recurrences and unresolved issues.** Append a recurrence note with the date and environment changes to the original entry. Record workarounds as `Status: Worked Around`, or use `Status: Unresolved` and state what is blocking the fix.

@@ -1,18 +1,18 @@
-# <包名> <版本>
+# <package> <version>
 
-- 包名: <import 名或官方包名>
-- 版本: <完整版本号，含本地版本，如 2.5.1+cu121>
-- 变体: <cu121 / cu124 / cpu / mkl / none>
-- 平台标签: <cp311-win_amd64 / win64 / linux-x64>
-- 路径: <已下载文件（wheel/tar/zip）的绝对路径>
-- 安装位置: <venv 或 site-packages 的绝对路径；未装则删掉本行>
-- 大小: <如 2.4 GB>
-- SHA256: <校验和>
-- 来源: <下载 URL 或索引地址>
-- 依赖: <配套包及版本，分号分隔；无则删掉本行>
-- 许可: <许可类型；无则删掉本行>
-- 记录者: <模型名或会话标签>
-- 记录时间: <YYYY-MM-DD>
-- 状态: <可用 / 缺失 / 部分缺失>
-- 复用: <一条可直接执行的安装命令>
-- 最近使用: <YYYY-MM-DD>
+- Package: <import name or official package name>
+- Version: <full version including the local version, such as 2.5.1+cu121>
+- Variant: <cu121 / cu124 / cpu / mkl / none>
+- Platform: <cp311-win_amd64 / win64 / linux-x64>
+- Path: <absolute path to the downloaded wheel, tar, or zip file>
+- Install Location: <absolute path to the venv or site-packages directory, or omit if not installed>
+- Size: <for example, 2.4 GB>
+- SHA256: <checksum>
+- Source: <download URL or index>
+- Dependencies: <related packages and versions, separated by semicolons, or omit if none>
+- License: <license identifier, or omit if none>
+- Recorded By: <model name or session label>
+- Recorded On: <YYYY-MM-DD>
+- Status: <Available / Missing / Partially Missing>
+- Reuse: <one runnable installation command>
+- Last Used: <YYYY-MM-DD>

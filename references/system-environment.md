@@ -1,33 +1,33 @@
-# 系统与环境（细则）
+# System Environment Reference
 
-> 对应 `SKILL.md`〈变更纪律与系统环境〉。只在需要改本机环境、装服务、配开机自启、做卸载时读。
+Use this reference with [Changes and system environment](../SKILL.md#23-changes-and-system-environment) when changing the host environment, installing a service, configuring startup, or uninstalling software.
 
-## 系统与环境红线
+## Project-local environment
 
-- 依赖装在项目内（`node_modules/`、`.venv/`、`vendor/`），不装全局包、不改全局 PATH、不写注册表、不动系统级配置。
-- 缓存指向项目内（如 `PIP_CACHE_DIR`、npm `cache`），不污染用户目录。
-- 环境变量只在当前进程或项目内生效，不写用户级/系统级。
-- 改动系统前留痕：改了什么、怎么撤销，写进交付说明。
+- Install dependencies in the project, for example in `node_modules/`, `.venv/`, or `vendor/`. Do not install global packages, change global PATH, write to the Windows Registry, or modify system-wide configuration.
+- Point caches at the project using settings such as `PIP_CACHE_DIR` or npm's `cache` option. Keep generated cache files out of the user directory.
+- Scope environment variables to the project or current process. Keep user-level and system-level variables unchanged.
+- Record the intended system changes and how to undo them before making them. Include both in the delivery notes.
 
-## 改机器环境时集中，不散布
+## Machine-level installations
 
-- 一个东西对应**一个安装根**：Linux 用 `/opt/<name>` 或 `~/.local/share/<name>`，Windows 用 `%LOCALAPPDATA%\<name>`；代码、配置、日志、数据、venv 全在其下。
-- 不许把同一个东西拆到 `/etc`、`/usr/local/bin`、`/var/log`、`~/` 各放一点，也不许在 `/usr/local/bin` 里散落多个脚本——只放一个入口的软链。
-- 必须进系统位置的（如 systemd unit），保持**一个文件**，内容里用绝对路径或软链指回安装根。
-- 卸载 = 删一个根目录 + 撤一个注册文件；做不到就在交付时写明为什么、还残留什么。
+- Use **one installation root per application**. On Linux, use `/opt/<name>` or `~/.local/share/<name>`. On Windows, use `%LOCALAPPDATA%\<name>`. Keep code, configuration, logs, data, and the virtual environment under that root.
+- Keep application files together instead of spreading them across `/etc`, `/usr/local/bin`, `/var/log`, and `~/`. If `/usr/local/bin` is needed, put only one symlink to the entry point there.
+- When the system requires a registration file, such as a systemd unit, keep it to **one file** that points back to the installation root through an absolute path or symlink. Use a timer only when scheduled execution is needed.
+- Uninstallation should require removing the installation root and undoing its registration. If anything remains, state what remains and why in the delivery notes.
 
-## Linux 开机自启：只走同一入口
+## Linux startup
 
-- 一个程序只注册**一次**：systemd 一个 unit（需要定时再加一个 timer），不拆成多个 service 各管一段。
-- 禁止同一件事同时挂在 systemd、cron、`/etc/rc.local`、`/etc/profile.d`、`~/.bashrc`、`~/.config/autostart` 多处；注册前先扫一遍已有渠道，有就复用或替换，不叠加。
-- unit 里只写一行执行入口，如 `ExecStart=/opt/<name>/bin/<name> start`；不把业务逻辑、环境准备、多点启动堆进 unit。
-- 入口脚本统一提供 `start|stop|status|restart`；开机自启、手动启动、卸载都复用它。
-- cron 只留一条，且调同一个入口；`@reboot` 与 systemd 二选一，不同时用。
-- 交付时写明：注册了哪个文件、`systemctl disable` 哪一项、删哪条 cron、删哪个目录即干净。
+- Register each application **once**. Use one systemd service unit, with one timer if scheduled execution is needed. Keep the service's work in the same unit.
+- Before registering the app, check systemd, cron, `/etc/rc.local`, `/etc/profile.d`, `~/.bashrc`, and `~/.config/autostart`. Reuse or replace an existing registration to avoid duplicate starts.
+- Keep the unit's execution directive to one line, for example `ExecStart=/opt/<name>/bin/<name> start`. Handle application logic, environment setup, and startup sequencing in the entry point.
+- Have the entry point support `start|stop|status|restart`. Reuse it for boot, manual operation, and uninstallation.
+- If you use cron, keep one entry and call the same entry point. Choose either cron's `@reboot` or systemd for boot startup.
+- In the delivery notes, identify the registration file, the unit to disable with `systemctl disable`, the cron entry to remove, and the directory to remove, as applicable.
 
-## Windows 开机自启：同一个道理
+## Windows startup
 
-- 一个程序只注册一个启动点：服务或计划任务二选一。
-- 禁止「启动文件夹 + `HKCU\...\Run` + 计划任务」重复注册；优先计划任务（可查、可禁用、带日志）。
-- 服务/任务指向同一个入口 `.ps1` 或 `.exe`，路径不重复写、参数不分散。
-- 交付时给出 `schtasks /delete` 或 `sc delete` 的确切命令。
+- Register a single startup mechanism per application. Choose either a service or a scheduled task.
+- Check the Startup folder, `HKCU\...\Run`, and Task Scheduler for existing registrations. Prefer a scheduled task where suitable because it can be inspected, disabled, and logged.
+- Point the service or task to the same entry-point `.ps1` or `.exe`. Keep the path and arguments in one place.
+- Provide the exact `schtasks /delete` or `sc delete` command in the delivery notes.

@@ -1,49 +1,64 @@
-# 复核与子代理（细则）
+# Review and Subagents
 
-> 对应 `SKILL.md`〈子代理与内容复核〉。只在需要派活给子代理、或交付内容型产出前读。
+Read this reference before delegating work or reviewing a multi-file change or written deliverable.
 
-## 内容型产出完成后必须复核
+## Review written deliverables before delivery
 
-适用：学习笔记、调研报告、方案文档、教程、知识整理——凡是"要靠信息正确性吃饭"的交付。
+This applies to study notes, research reports, proposals, tutorials, and knowledge summaries whose value depends on factual accuracy.
 
-- **时机**：自己写完、自测通过、交付**之前**；不是边写边问。
-- **谁复核**：拉子代理，不自己打勾。篇幅小、主题单一 → 1 个；要点多、涉事实密集 → 2 个（一个查事实、一个查结构与目标符合度）；高风险或有争议 → 3 个。上限 3，再多就拆任务。
-- **子代理要拿到**：任务目标、验收标准、产出原文或路径；明确要求**只报问题、不重写**，按「致命 / 重要 / 建议」分级。
-- **查什么**：事实错误与过时信息、关键点遗漏、来源不可靠、结构混乱、偏离目标与验收、自相矛盾。
-- **事实类必须标出处**：要求复核者给每个关键论断标来源；无出处的条目改标「待核实」，不写成定论。
-- **处理**：致命项必改；重要项择改并说明理由；建议项可不动但要记录。
-- **改完再读一遍**：复核后的修订可能引入新错，改动段落要重新检查，必要时二次复核。
+- **Timing.** Finish the draft and pass your own checks before asking for review. Complete the review before delivery.
+- **Reviewers.** Use one subagent for short work on a single topic. Use two for work with many points or factual claims, with one checking facts and the other checking structure and fit with the goal. Use three for high-risk or contentious work. Split the task if it would take more than three reviewers.
+- **Inputs.** Give reviewers the goal, acceptance criteria, and the artifact or its path. Ask for findings only. Rank them as critical, important, or suggested.
+- **Review criteria.** Look for factual errors, outdated information, important omissions, unreliable sources, confusing structure, deviations from the goal or acceptance criteria, and contradictions.
+- **Sources.** Ask reviewers to cite a source for each major factual claim. Mark unsupported claims as pending verification and qualify them accordingly.
+- **Disposition.** Fix critical issues. Decide which important issues to fix and explain why. Record suggestions even when they require no change.
+- **Follow-up.** Recheck the edited passages. Request a second review when needed.
 
-补充与校准信息时（如查漏补缺某主题的知识点）同样走这条：补齐 → 复核 → 定稿。纯代码任务以实际运行/测试为主要验证，子代理复核作为代码审查补充。
+Follow the same sequence when adding or checking information, such as filling gaps in a topic outline. Complete the content, review it, then finalize it. For code-only work, verify behavior primarily by running the code or tests. Use subagent review to supplement those checks.
 
-## 子代理编排
+## Pre-delivery review for multi-file changes
 
-- 两种用途：**加速**（独立可拆的活并行做）、**提质**（独立视角找错）。
-- 适合：可拆分、互不依赖、上下文能自带、体量值得另开上下文。
-- 不适合：强耦合的连续作业、需频繁与用户确认、十分钟内自己就能做完的小活。
-- 并行拆分：写入范围**互不重叠**（各改各的文件/目录）；同一个文件不交给两个人。涉及 `~/.reuseresource/` 登记表时，**仅主代理统一写入**，子代理只回报发现/新增清单。
-- 派活必须给四样：目标、约束（单根、不改全局环境、自己起的服务自己关）、产出格式、验收标准。它看不到主会话，路径与背景要写全。
-- 复核类用**对抗式**：让它找错，不要暗示"我已经写对了"。
-- 整合归主代理：审查改动、跑验证、去重、统一风格；不盲信子代理的结论。
-- 数量与收益匹配，3~5 个并行常见；再多协调成本反超收益。
-- 失败兜底：超时或出错就自己补上或重派，不阻塞主线；记录派了谁、各自结论。
+1. After running the self-checks that are currently possible, have at least one subagent perform an independent, read-only review. Run this review even when the test-round limit has been reached. Provide the original requirements, constraints, plan, actual diff, and test commands and output. If Git is unavailable, provide file paths or a before-and-after comparison. Identify checks that were skipped or blocked. Ask three questions.
 
-### 长任务整包外派
+   - **What was missed?** Compare the requirements, plan, and actual changes. Identify omitted steps, files, or dependencies between files.
+   - **What still needs verification?** Distinguish checks that were skipped, checks with insufficient evidence, and checks that failed. Explain how to close each gap.
+   - **Is there a better approach?** Propose a concrete option and explain its effect on correctness, risk, scope, or maintenance cost.
 
-- 构建、批量处理、大篇幅产出、慢外部操作，交给子代理跑，主会话保持空闲，用户随时能插话继续聊、改需求。主代理只负责接需求、拆解、派活、报进度、整合。
-- 外派前一句话交代状态：「任务已交给 X，正在做 Y」，并说明结果落到哪里，让用户知道可以先去干别的。
-- 派活时要求子代理写进度/日志到项目内（如 `<root>/.tmp/<task>/progress.log`），用户问"到哪了"能立刻答，不靠猜。
-- 用户插话优先：不因后台任务中断用户对话，也不丢后台任务；改需求就重派或追加指令，不重头再来。
-- 派完必须收口：子代理完成后主代理自己复核、跑验证、汇报，不能"派出去就算完"。
-- 边界：需要频繁与用户确认细节的任务别整包外派，来回请示比自己做还慢。
+2. The subagent identifies the relevant file or evidence location and suggests specific fixes or checks. It answers each question explicitly, even if it finds no issue. One review may cover both written deliverables and multi-file changes if it covers the criteria for both.
+3. The main agent verifies each finding. While test rounds remain, address confirmed issues and missing checks within scope, then rerun affected checks. Adopt a better approach only if it is within scope and offers a clear benefit.
 
-## 模型分级与修改权限
+   - **Review after fixes.** If a fix adds a deliverable file or changes a public interface, persisted format, configuration default, or concurrency ordering, run one targeted, read-only follow-up review after retesting. The main agent retests and records other internal fixes.
+   - **When all five rounds have been used.** Continue the read-only review and verify its findings. For any issue that still requires a fix, record the evidence, impact, and incomplete status.
+   - **If a reviewer is unavailable.** Record why. The main agent checks the same three questions and marks the independent review incomplete. Apply this fallback to follow-up reviews as well.
+   - **Delivery.** Report the key findings, how they were handled, and what remains unverified.
 
-- **开工前定级**：记录本次参与的模型及其评分/角色（谁高谁低）；不确定就问用户，不自行假设自己权限高。
-- **分权**：高评分/高权限模型可改任意文件并负责终审；低评分模型只能改自己认领、且不由更高评分模型持有的文件。
-- **归属判定**（按顺序）：文件头 `@owner: <model>` → `CODEOWNERS` → git 最近一次修改者 → 都无则视为无主（可改，但交付说明里登记）。
-- **低评分模型禁止**：直接 edit/delete/覆盖/格式化高评分模型的产出；大范围重构别人的模块；偷偷改测试让它通过。
-- **允许**：只读、提交 diff 建议、新增独立文件、写报告；授权后再动手。
-- **越权申请**写四样：目标文件、为什么改、改动范围、回滚方式；批准人可以是用户或更高评分模型。
-- **例外（必须留痕）**：用户明确授权；紧急修复（改完立即通知 owner 并标 `emergency`）；owner 不可用（标 `待复核`，交付时列出）。
-- 交付说明列出：哪些文件由谁产出、哪些改动是越权批准的、哪些待复核。
+## Coordinate subagents
+
+- Use subagents to parallelize independent work or to get a separate perspective on quality.
+- Delegate work that can be split into independent units with self-contained context and enough substance to justify a separate context.
+- Keep tightly coupled work, work that needs frequent user decisions, and tasks you can finish within ten minutes with the main agent. Pre-delivery review requirements still apply.
+- Assign disjoint write scopes. Give each file to one agent. The main agent is the sole writer to `~/.reuseresource/`. Subagents report findings and proposed additions.
+- Include the goal, constraints, output format, and acceptance criteria in each assignment. Specify the project root, restrictions on global changes, and who must stop any services they start. Provide paths and background because the subagent may lack the main conversation.
+- Frame review assignments around finding faults. Avoid suggesting that the work is already correct.
+- The main agent integrates the results, inspects changes, runs checks, removes duplicates, and aligns the style. Verify subagent conclusions before relying on them.
+- Match the number of agents to the benefit. Three to five parallel agents is common. Beyond that, coordination can outweigh the benefit.
+- If a subagent times out or fails, finish its part or reassign it while keeping the main work moving. Record assignments and conclusions.
+
+### Delegate long-running work as a unit
+
+- Delegate builds, batch processing, long deliverables, and slow external operations. Keep the main conversation available for the user. The main agent handles requirements, breakdown, delegation, progress updates, and integration.
+- Before dispatching, say who will do the work, what they are doing, and where the result will appear.
+- Ask the subagent to log progress inside the project, for example in `<root>/.tmp/<task>/progress.log`. Use the log when reporting status.
+- Give user updates priority while tracking ongoing work. If the requirements change, send updated instructions or reassign the work. Reuse completed work where possible.
+- When the subagent finishes, inspect the results, run verification, and report the outcome.
+- Keep work that requires frequent user clarification with the main agent.
+
+## Model roles and edit permissions
+
+- **Assign roles before starting.** Record each model's role and rating. Ask the user when the ranking is unclear.
+- **Set write access by role.** Higher-rated or higher-permission models may edit any file and are responsible for final review. Lower-rated models may edit only the files assigned to them that are outside higher-rated models' ownership.
+- **Resolve ownership in order.** Check the file's `@owner: <model>` header, then `CODEOWNERS`, then the last Git author to modify the file. If none is available, treat the file as unowned and record the edit in the delivery notes.
+- **Stay within ownership.** Lower-rated models may read protected files, propose diffs, create independent files, or write reports. Obtain approval before editing, deleting, overwriting, or reformatting a higher-rated model's output, or broadly refactoring someone else's module. Never secretly change tests to make them pass.
+- **Request approval.** Provide the target files, reason, scope, and rollback method. The user or a higher-rated model may approve.
+- **Record exceptions.** Record explicit user authorization. For an emergency fix, immediately notify the owner and mark it `emergency`. If the owner is unavailable, mark the change as pending review and list it in the delivery notes.
+- **Delivery.** Identify who produced each file, which changes were approved as exceptions, and which changes still need review.
