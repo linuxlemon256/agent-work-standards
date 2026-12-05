@@ -1,7 +1,8 @@
 ﻿param(
   [string]$Name,
   [int]$Port,
-  [string]$Root = (Join-Path $HOME '.reuseresource')
+  [string]$Root = (Join-Path $HOME '.reuseresource'),
+  [switch]$WriteStamp
 )
 
 $ErrorActionPreference = 'Stop'
@@ -116,8 +117,8 @@ if ($Port -gt 0) {
 }
 
 Write-Output ("结论: " + ($verdict -join ' / '))
-# 写入闸门戳（仅当登记表目录存在时）
-if (Test-Path $Root) {
+# 默认只读不落盘；仅显式传入 -WriteStamp 且登记表目录存在时写入闸门戳
+if ($WriteStamp -and (Test-Path $Root)) {
   $stamp = Join-Path $Root '.gate-stamp'
   try {
     @{ at = (Get-Date).ToString('o'); name = $Name; port = $Port; verdict = ($verdict -join ' / ') } |

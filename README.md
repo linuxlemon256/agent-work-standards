@@ -6,7 +6,7 @@
 
 采用 **「轻 Rule（常驻守门）+ 重 Skill（按需展开）+ 可选资源登记表」** 分层设计：
 - **常驻 Rule（17 行）**：极低 token 占用，守住核心红线并强制在动手前触发读取完整规程；
-- **完整 Skill（`SKILL.md` + `references/`）**：按需加载的详细 SOP、环境隔离细则、子代理复核规范、外部项目审查与 12 项交付自检清单；
+- **完整 Skill（`SKILL.md` + `references/`）**：按需加载的详细 SOP、资源与服务复用、环境隔离细则、子代理复核规范、外部项目审查与交付自检清单；
 - **可选资源登记表模板（`templates/reuseresource/`）**：用于本机复用已下载的依赖、模型、生成图与本地服务，避免重复下载与端口冲突。
 
 ---
@@ -17,6 +17,7 @@
 agent-work-standards/
 ├── SKILL.md                             # 主规程（按需加载）
 ├── references/
+│   ├── resource-registry.md             # 本机服务探测与资源/模型/图片登记细则
 │   ├── system-environment.md            # 系统与环境、开机自启、卸载细则
 │   ├── review-and-subagents.md          # 子代理编排与内容型产出复核细则
 │   └── external-projects.md             # 外部项目审查、授权与复原点细则
