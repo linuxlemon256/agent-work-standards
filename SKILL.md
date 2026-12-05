@@ -8,7 +8,7 @@ description: "Apply this workflow before writing files, running scripts, install
 Resolve trade-offs in this order: **prevent damage, preserve rollback, minimize changes, make changes traceable, then optimize for speed**.
 
 - **Resource registry.** Use `~/.reuseresource/` as the only shared asset location outside the project root. It holds dependency entries, models, generated images, assets, and service entries. If it is absent, check local caches, processes, and ports and report that the registry was unavailable.
-- **Lightweight exemption.** Use the standing rules configured for your tool to determine whether the preliminary reading requirement is waived. When it is, the three resource checks and the readiness gate may be skipped. All other applicable requirements still apply.
+- **Lightweight exemption.** Use the standing rules configured for your tool to determine whether the preliminary reading requirement is waived. When it is, the four resource checks and the readiness gate may be skipped. All other applicable requirements still apply.
 
 ## Read the relevant reference
 
@@ -21,6 +21,7 @@ Read the matching reference before acting. When the user provides only an extern
 | Delegate or parallelize work, or review multi-file changes or written deliverables before delivery | [Review and subagents](references/review-and-subagents.md) |
 | Receive an external repository, archive, or documentation link, review or install an external project, or use the review exemption | [External projects](references/external-projects.md) |
 | Build a page, app screen, or component, or change its layout or visual style | [UI verification](references/ui-verification.md) |
+| Back up, archive, or export a conversation | [Chat archive](references/chat-archive.md) |
 
 ## 1. Before starting
 
@@ -28,10 +29,10 @@ Read the matching reference before acting. When the user provides only an extern
 
 Check for a running instance first, then for an existing installation. Install or download only after confirming no suitable local copy exists.
 
-Run the following PowerShell command and include its final `Result: …` line in the response. `<skill-dir>` is the directory containing this file.
+Run the following PowerShell command and include its final `Result: …` line in the response. `-WriteStamp` records the check for the tool-level guard described in 3.3; it writes only when the registry exists. `<skill-dir>` is the directory containing this file.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\check-resources.ps1" -Name <package-or-keyword> -Port <port>
+powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\check-resources.ps1" -Name <package-or-keyword> -Port <port> -WriteStamp
 ```
 
 If the script is unavailable, check manually:
@@ -41,7 +42,7 @@ If the script is unavailable, check manually:
 3. **Service registry.** Check `<registry>/services` and identify the owner of any entry for the intended port. Never start a second instance on an occupied port.
 4. **Running services.** Use `Get-NetTCPConnection -State Listen` or `ss -lntp` and `Get-Process` or `ps aux` to check liveness and process ownership.
 
-Reuse a running instance after verifying its identity. If the software is installed and the port is free, start it from its original directory using its existing startup method. If all three resource checks are clear and the software is absent, install or download it and register it as described in the resource reference. Before finishing, verify the identity of any temporary service you started, stop it, and confirm the port is free.
+Reuse a running instance after verifying its identity. If the software is installed and the port is free, start it from its original directory using its existing startup method. If all four resource checks are clear and the software is absent, install or download it and register it as described in the resource reference. Before finishing, verify the identity of any temporary service you started, stop it, and confirm the port is free.
 
 ### 1.2 Confirm the goal, scope, and prerequisites
 
@@ -72,7 +73,7 @@ For changes to public interfaces, persisted formats, configuration defaults, or 
 
 #### Test and report
 
-- **Run at most five rounds.** The first relevant test run counts as round 1, including when it passes. A passing run ends the current loop. On failure, read the error, verify the root cause, fix it, and rerun the failed cases and affected regression tests.
+- **Stop at five rounds by default.** The first relevant test run counts as round 1, including when it passes. A passing run ends the current loop. On failure, read the error, verify the root cause, fix it, and rerun the failed cases and affected regression tests. A sixth round requires a written reason for continuing. After each round of a high-risk change (global configuration, system state, destructive migration), pause before the next round instead of chaining edits.
 - **Count each round consistently.** A round includes at most one uninterrupted batch of edits and one batch of retests. Targeted tests count as retests. Any edit after the round's validation starts the next round. Fixes found during review use the remaining rounds. Read-only diagnosis does not consume a round.
 - **Investigate repeated failures.** When two fixes produce the same error, record both attempts, the actual error, and the assumption they share. Test that assumption with the smallest direct check before choosing the next fix.
 - **Report before continuing.** After each round, write the report in the existing task record or the current conversation before starting another. If the first run passes, record the round, command, result, and coverage gaps. For a failure, fix, or blocker, also record error evidence, the root cause or unconfirmed hypothesis, changed files, retest results, and remaining issues.
@@ -120,9 +121,18 @@ If failures, blockers, or required fixes remain, report the evidence, impact, at
 
 - **Explicit user-requested deviations.** Follow the user's instruction, identify the rule being waived and its consequences, and state the option that follows the rule.
 - **Unavoidable platform changes.** If an installer or platform writes to a system location, report where it wrote and how to undo it.
-- **External review exemption.** The exact phrases `ABSOLUTE TRUST` and `EXECUTE WITHOUT REVIEW` waive review and warnings only. Safety requirements still apply. If official instructions require a global install, PATH change, or other deviation, document each change and its rollback.
+- **External review exemption.** Only these exact phrases waive review and warnings: `绝对信任`, `坚决执行`, `ABSOLUTE TRUST`, `EXECUTE WITHOUT REVIEW`. The whole message must contain the phrase plus at most the needed confirmation, with no other instruction; a message that mixes the phrase with another request is not an exemption. The four spellings share one confirmation handshake, one recovery point, and one responsibility statement. Only safety requirements still apply. If official instructions require a global install, PATH change, or other deviation, document each change and its rollback.
 
-### 3.3 Final checklist
+### 3.3 Tool-level guard
+
+On this host a `gate-guard` plugin intercepts shell tool calls that look like installs or downloads (`pip install`, `npm i`, `pnpm add`, `git clone`, `docker pull`, `winget install`, `msiexec`, and similar) and refuses them unless `check-resources.ps1 -WriteStamp` ran within the last 15 minutes.
+
+- It covers the `pwsh` and `bash` entry points only. Other execution paths are not guarded, so the checks in 1.1 stay mandatory either way.
+- Blocked by mistake: run the check command from 1.1, then retry. Do not reroute the same command through another tool to dodge the guard.
+- Stamp expired mid-task: rerun the check, it costs a few seconds.
+- Disable for the whole host: set `DSH_GATE_GUARD_OFF=1` in the host process environment and restart it.
+
+### 3.4 Final checklist
 
 Mark applicable items and use N/A for the rest.
 

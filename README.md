@@ -3,7 +3,7 @@
 A project workflow for coding agents such as Antigravity, Claude Code, Codex, Gemini CLI, and Cursor. Resolve trade-offs in this order: prevent damage, preserve rollback, minimize changes, keep changes traceable, then optimize for speed.
 
 - [Standing rules](rules/agent-work-standards.md) define when to load the skill and which requirements apply to every task.
-- [The skill](SKILL.md) covers planning, verification, review, and delivery. It links to task-specific references for resources, system changes, delegation, external projects, and UI verification.
+- [The skill](SKILL.md) covers planning, verification, review, and delivery. It links to task-specific references for resources, system changes, delegation, external projects, UI verification, and chat archives.
 - [The optional resource registry](templates/reuseresource/README.md) tracks downloaded dependencies, models, generated images, and local services so agents can reuse them.
 
 ## Repository layout
@@ -18,7 +18,8 @@ agent-work-standards/
 │   ├── resource-registry.md
 │   ├── review-and-subagents.md
 │   ├── system-environment.md
-│   └── ui-verification.md
+│   ├── ui-verification.md
+│   └── chat-archive.md
 ├── rules/
 │   └── agent-work-standards.md
 └── templates/
@@ -74,6 +75,15 @@ Get-ChildItem -LiteralPath '.\templates\reuseresource' -File | ForEach-Object {
 ```
 
 The checker reads both English fields and legacy Chinese fields. The registry contains local paths and asset records. Keep it out of public repositories.
+
+## Writing rules for maintainers
+
+Keep the standards executable rather than aspirational.
+
+- Every hard rule states its exception, boundary, or a counterexample. A rule with no stated boundary gets waived by whoever finds it inconvenient first.
+- Keep the review-exemption trigger words bilingual and exact: `绝对信任`, `坚决执行`, `ABSOLUTE TRUST`, `EXECUTE WITHOUT REVIEW`. A message that mixes a trigger with another instruction is not an exemption.
+- Body text stays English for consistent terminology across models; user-facing prompts and trigger words keep their original Chinese where the user speaks Chinese.
+- When a rule grows past one screen, move the detail into `references/` and leave one pointer line here.
 
 ## Uninstall
 
