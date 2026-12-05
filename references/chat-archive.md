@@ -1,6 +1,6 @@
 # Chat archive
 
-Back up a conversation when the user asks for it, or when a finished task produced a conclusion worth keeping. Read-only tasks and routine sessions do not write archives; do not back up every conversation.
+Back up a conversation only when the user explicitly asks to back it up, archive it, or export it. Use `~/.chat-archive/` for this user-requested exception to the project-root rule. Reading a conversation or finishing a task does not create an archive.
 
 ## Layout
 

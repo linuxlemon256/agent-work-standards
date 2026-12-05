@@ -25,10 +25,10 @@ Follow the same sequence when adding or checking information, such as filling ga
    - **Is there a better approach?** Propose a concrete option and explain its effect on correctness, risk, scope, or maintenance cost.
 
 2. The subagent identifies the relevant file or evidence location and suggests specific fixes or checks. It answers each question explicitly, even if it finds no issue. One review may cover both written deliverables and multi-file changes if it covers the criteria for both.
-3. The main agent verifies each finding. While test rounds remain, address confirmed issues and missing checks within scope, then rerun affected checks. Adopt a better approach only if it is within scope and offers a clear benefit.
+3. The main agent verifies each finding. While rounds remain under the [test and report rules](../SKILL.md#test-and-report), address confirmed issues and missing checks within scope, then rerun affected checks. Adopt a better approach only if it is within scope and offers a clear benefit.
 
    - **Review after fixes.** If a fix adds a deliverable file or changes a public interface, persisted format, configuration default, or concurrency ordering, run one targeted, read-only follow-up review after retesting. The main agent retests and records other internal fixes.
-   - **When all five rounds have been used.** Continue the read-only review and verify its findings. For any issue that still requires a fix, record the evidence, impact, and incomplete status.
+   - **When the round limit has been reached.** Continue the read-only review and verify its findings. Before any round beyond five, use the exception in the main skill and count the new round toward the same total. If the testing loop ends with required fixes outstanding, record the evidence, impact, and incomplete status.
    - **If a reviewer is unavailable.** Record why. The main agent checks the same three questions and marks the independent review incomplete. Apply this fallback to follow-up reviews as well.
    - **Delivery.** Report the key findings, how they were handled, and what remains unverified.
 

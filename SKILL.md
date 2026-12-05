@@ -7,7 +7,8 @@ description: "Apply this workflow before writing files, running scripts, install
 
 Resolve trade-offs in this order: **prevent damage, preserve rollback, minimize changes, make changes traceable, then optimize for speed**.
 
-- **Resource registry.** Use `~/.reuseresource/` as the only shared asset location outside the project root. It holds dependency entries, models, generated images, assets, and service entries. If it is absent, check local caches, processes, and ports and report that the registry was unavailable.
+- **Resource registry.** Use `~/.reuseresource/` as the shared asset registry outside the project root. It holds dependency entries, models, generated images, assets, and service entries. If it is absent, check local caches, processes, and ports and report that the registry was unavailable.
+- **Chat archives.** Write to `~/.chat-archive/` only when the user explicitly requests a conversation backup, archive, or export. Follow the [chat archive reference](references/chat-archive.md).
 - **Lightweight exemption.** Use the standing rules configured for your tool to determine whether the preliminary reading requirement is waived. When it is, the four resource checks and the readiness gate may be skipped. All other applicable requirements still apply.
 
 ## Read the relevant reference
@@ -73,14 +74,14 @@ For changes to public interfaces, persisted formats, configuration defaults, or 
 
 #### Test and report
 
-- **Stop at five rounds by default.** The first relevant test run counts as round 1, including when it passes. A passing run ends the current loop. On failure, read the error, verify the root cause, fix it, and rerun the failed cases and affected regression tests. A sixth round requires a written reason for continuing. After each round of a high-risk change (global configuration, system state, destructive migration), pause before the next round instead of chaining edits.
-- **Count each round consistently.** A round includes at most one uninterrupted batch of edits and one batch of retests. Targeted tests count as retests. Any edit after the round's validation starts the next round. Fixes found during review use the remaining rounds. Read-only diagnosis does not consume a round.
+- **Stop at five rounds by default.** The first relevant test run counts as round 1, including when it passes. A passing run ends the current loop. On failure, read the error, verify the root cause, fix it, and rerun the failed cases and affected regression tests. Before any round beyond five, record the reason, the next check, and the revised stopping point in the round report. After each round of a high-risk change (global configuration, system state, destructive migration), pause before the next round instead of chaining edits.
+- **Count each round consistently.** A round includes at most one uninterrupted batch of edits and one batch of retests. Targeted tests count as retests. Any edit after the round's validation starts the next round. Fixes found during review count toward the same round limit. Read-only diagnosis does not consume a round.
 - **Investigate repeated failures.** When two fixes produce the same error, record both attempts, the actual error, and the assumption they share. Test that assumption with the smallest direct check before choosing the next fix.
 - **Report before continuing.** After each round, write the report in the existing task record or the current conversation before starting another. If the first run passes, record the round, command, result, and coverage gaps. For a failure, fix, or blocker, also record error evidence, the root cause or unconfirmed hypothesis, changed files, retest results, and remaining issues.
 
 #### Review before delivery
 
-After self-testing, multi-file tasks must receive a read-only subagent review under the [review procedure](references/review-and-subagents.md#pre-delivery-review-for-multi-file-changes). Stop automated fixes and retests when proceeding is unsafe or the five rounds are exhausted. Any required read-only review must still take place.
+After self-testing, multi-file tasks must receive a read-only subagent review under the [review procedure](references/review-and-subagents.md#pre-delivery-review-for-multi-file-changes). Stop automated fixes and retests when proceeding is unsafe or the current round limit is reached. Use the exception in **Test and report** before continuing beyond five rounds. Any required read-only review must still take place.
 
 If failures, blockers, or required fixes remain, report the evidence, impact, attempts, and unverified items. Mark the task as incomplete.
 
@@ -102,7 +103,7 @@ If failures, blockers, or required fixes remain, report the evidence, impact, at
 
 ### 2.3 Changes and system environment
 
-- **Keep changes small and repeatable.** Avoid unrelated reformatting. Make scripts idempotent by checking for existing files or registrations before creating them. If a step fails, pause dependent steps while diagnosing, fixing, and retesting within the five-round limit. Resume them after verification passes. Explain the impact before destructive operations and report unrelated working-tree changes without deleting them.
+- **Keep changes small and repeatable.** Avoid unrelated reformatting. Make scripts idempotent by checking for existing files or registrations before creating them. If a step fails, pause dependent steps while diagnosing, fixing, and retesting under [Test and report](#test-and-report). Resume them after verification passes. Explain the impact before destructive operations and report unrelated working-tree changes without deleting them.
 - **Keep the environment scoped.** Keep dependencies and caches in the project. Scope environment variables to the project or current process. Before any machine-level change, check isolation and rollback in the [system environment reference](references/system-environment.md).
 
 ### 2.4 Dependencies, data, and credentials
@@ -121,15 +122,15 @@ If failures, blockers, or required fixes remain, report the evidence, impact, at
 
 - **Explicit user-requested deviations.** Follow the user's instruction, identify the rule being waived and its consequences, and state the option that follows the rule.
 - **Unavoidable platform changes.** If an installer or platform writes to a system location, report where it wrote and how to undo it.
-- **External review exemption.** Only these exact phrases waive review and warnings: `绝对信任`, `坚决执行`, `ABSOLUTE TRUST`, `EXECUTE WITHOUT REVIEW`. The whole message must contain the phrase plus at most the needed confirmation, with no other instruction; a message that mixes the phrase with another request is not an exemption. The four spellings share one confirmation handshake, one recovery point, and one responsibility statement. Only safety requirements still apply. If official instructions require a global install, PATH change, or other deviation, document each change and its rollback.
+- **External review exemption.** The [exact trigger rules](references/external-projects.md#exact-trigger-phrases) accept `绝对信任`, `坚决执行`, `ABSOLUTE TRUST`, or `EXECUTE WITHOUT REVIEW` as the entire user message. Complete the separate confirmation handshake and create a recovery point before execution. The exemption waives review and warnings only. Safety requirements still apply. If official instructions require a global install, PATH change, or other deviation, document each change and its rollback.
 
 ### 3.3 Tool-level guard
 
-On this host a `gate-guard` plugin intercepts shell tool calls that look like installs or downloads (`pip install`, `npm i`, `pnpm add`, `git clone`, `docker pull`, `winget install`, `msiexec`, and similar) and refuses them unless `check-resources.ps1 -WriteStamp` ran within the last 15 minutes.
+On hosts where `gate-guard` is enabled, the plugin intercepts supported shell tool calls that look like installs or downloads (`pip install`, `npm i`, `pnpm add`, `git clone`, `docker pull`, `winget install`, `msiexec`, and similar) and refuses them unless `check-resources.ps1 -WriteStamp` ran within the last 15 minutes.
 
-- It covers the `pwsh` and `bash` entry points only. Other execution paths are not guarded, so the checks in 1.1 stay mandatory either way.
-- Blocked by mistake: run the check command from 1.1, then retry. Do not reroute the same command through another tool to dodge the guard.
-- Stamp expired mid-task: rerun the check, it costs a few seconds.
+- Verify whether the guard is enabled and which entry points it covers before relying on it. Section 1.1 applies regardless of tool coverage.
+- If the guard reports a missing stamp, complete the checks in section 1.1 with `-WriteStamp`, then retry. Do not reroute the same command through another tool to dodge the guard.
+- If a stamp expires, rerun the check with `-WriteStamp`. If the registry is absent or the stamp cannot be written, report the blocker.
 - Disable for the whole host: set `DSH_GATE_GUARD_OFF=1` in the host process environment and restart it.
 
 ### 3.4 Final checklist
@@ -137,7 +138,7 @@ On this host a `gate-guard` plugin intercepts shell tool calls that look like in
 Mark applicable items and use N/A for the rest.
 
 - [ ] Completed the required resource checks before installing, downloading, or starting a service. Avoided duplicate downloads and port conflicts.
-- [ ] Kept outputs in one root and met disk-space requirements. Declared any registry or installation paths outside the root. Removed task-created temporary files and leftover duplicates.
+- [ ] Kept outputs in one root and met disk-space requirements. Declared any registry, installation, or user-requested archive paths outside the root. Removed task-created temporary files and leftover duplicates.
 - [ ] Verified the single entry point by running it where applicable.
 - [ ] Kept changes project-local, or documented the single installation root, startup entry, and rollback for machine-level changes.
 - [ ] Verified and stopped temporary services, confirmed port release, and recorded the six required registry fields.
