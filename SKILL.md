@@ -16,7 +16,7 @@ description: 通用作业规程，适用于任何会写文件、装依赖、改�
 
 | 触发动作 | 必读文件 |
 |---|---|
-| 装依赖、下模型/大文件、启停本地服务、生图/收素材、读写登记表 | `references/resource-registry.md`（字段标准见 `<登记表>/README.md`） |
+| 装依赖、下模型/大文件、启停本地服务、生图/收素材、读写登记表 | `references/resource-registry.md`（字段标准见 `<登记表>/README.md`，检查脚本见 `scripts/check-resources.ps1`） |
 | 改本机环境、配置安装根、写 PATH/注册表、配开机自启、写卸载步骤 | `references/system-environment.md` |
 | 派子代理并行/外派、交付内容型产出（笔记/调研/方案/教程）前复核 | `references/review-and-subagents.md` |
 | 拿到外部仓库/压缩包/文档站链接、审查或安装外部项目、免审模式 | `references/external-projects.md` |
@@ -29,10 +29,10 @@ description: 通用作业规程，适用于任何会写文件、装依赖、改�
 
 任何**安装、下载、启动服务**动作前，先过三关并遵循 **「已启动 → 已安装未启动 → 确实没有才新装」** 决策链，杜绝重复下载与端口冲突：
 
-**一条命令跑完三关**（PowerShell 执行，回复中贴出最后一行「结论: …」；cmd 下将 `$HOME` 换为 `%USERPROFILE%`）：
+**一条命令跑完三关**（PowerShell 执行，回复中贴出最后一行「结论: …」；`<skill-dir>` 为本 `SKILL.md` 所在目录）：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.reuseresource\check-resources.ps1" -Name <包名或关键词> -Port <端口>
+powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\check-resources.ps1" -Name <包名或关键词> -Port <端口>
 ```
 
 **无脚本时的手工三关口径**：

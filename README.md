@@ -6,7 +6,7 @@
 
 采用 **「轻 Rule（常驻守门）+ 重 Skill（按需展开）+ 可选资源登记表」** 分层设计：
 - **常驻 Rule（17 行）**：极低 token 占用，守住核心红线并强制在动手前触发读取完整规程；
-- **完整 Skill（`SKILL.md` + `references/`）**：按需加载的详细 SOP、资源与服务复用、环境隔离细则、子代理复核规范、外部项目审查与交付自检清单；
+- **完整 Skill（`SKILL.md` + `scripts/` + `references/`）**：按需加载的详细 SOP、三道闸检查脚本、资源与服务复用、环境隔离细则、子代理复核规范、外部项目审查与交付自检清单；
 - **可选资源登记表模板（`templates/reuseresource/`）**：用于本机复用已下载的依赖、模型、生成图与本地服务，避免重复下载与端口冲突。
 
 ---
@@ -16,6 +16,8 @@
 ```text
 agent-work-standards/
 ├── SKILL.md                             # 主规程（按需加载）
+├── scripts/
+│   └── check-resources.ps1              # 三道闸一键检查脚本（装完 Skill 即用）
 ├── references/
 │   ├── resource-registry.md             # 本机服务探测与资源/模型/图片登记细则
 │   ├── system-environment.md            # 系统与环境、开机自启、卸载细则
@@ -24,11 +26,10 @@ agent-work-standards/
 ├── rules/
 │   └── agent-work-standards.md          # 17 行跨工具通用常驻守门 Rule
 ├── templates/
-│   └── reuseresource/                   # 可选：~/.reuseresource/ 初始空模板与检查脚本
+│   └── reuseresource/                   # 可选：~/.reuseresource/ 初始空模板
 │       ├── README.md
 │       ├── _template.md
-│       ├── _service-template.md
-│       └── check-resources.ps1
+│       └── _service-template.md
 └── README.md
 ```
 
@@ -48,7 +49,7 @@ npx skills add linuxlemon256/agent-work-standards
 
 ### 方式三：手动复制到各工具目录
 
-1. **安装 Skill**：将根目录 `SKILL.md` 和 `references/` 复制到对应工具的 `skills/agent-work-standards/`：
+1. **安装 Skill**：将根目录 `SKILL.md`、`scripts/` 和 `references/` 复制到对应工具的 `skills/agent-work-standards/`：
    - Antigravity：`~/.gemini/config/skills/agent-work-standards/`
    - Claude Code：`~/.claude/skills/agent-work-standards/`
    - Codex：`~/.codex/skills/agent-work-standards/`
@@ -64,9 +65,9 @@ npx skills add linuxlemon256/agent-work-standards
 
 ## 可选：初始化本机资源登记表（`~/.reuseresource/`）
 
-规程支持配合本机 `~/.reuseresource/` 登记表使用（若不初始化，代理会按规程自动降级为检查本机缓存、端口与进程，不会卡死）。
+规程自带 `scripts/check-resources.ps1`，装完 Skill 即可直接运行三道闸（若尚未初始化 `~/.reuseresource/`，脚本与代理会自动降级为检查本机缓存、端口与进程，不会卡死）。
 
-如需启用（PowerShell）：
+如需启用完整登记表（PowerShell）：
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.reuseresource" | Out-Null
 Copy-Item ".\templates\reuseresource\*" "$HOME\.reuseresource\" -Force
