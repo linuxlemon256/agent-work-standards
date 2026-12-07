@@ -143,6 +143,7 @@ Mark applicable items and use N/A for the rest.
 - [ ] Kept changes project-local, or documented the single installation root, startup entry, and rollback for machine-level changes.
 - [ ] Verified and stopped temporary services, confirmed port release, and recorded the six required registry fields.
 - [ ] Verified integrity before reuse. Only the main agent wrote to the registry, and read-only tasks made no writes. Recorded previous and new values and left unverified entries untouched.
+- [ ] Checked whether this task hit any recurring environment or tooling issue and recorded verified fixes, workarounds, or blockers in `<registry>/issues/` (or marked N/A).
 - [ ] Locked dependencies and kept credentials, internal addresses, and host paths out of external materials.
 - [ ] Confirmed the goal and acceptance criteria and resolved relevant ambiguity, or declared the work exploratory.
 - [ ] Recorded the applicable plan, acceptance evidence, round reports, review results, and unverified items.

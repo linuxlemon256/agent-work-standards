@@ -74,5 +74,10 @@ In `<registry>/models/`, record these seven fields. Before downloading, match by
 ### 6. Record issues and verified fixes
 
 - **Search before troubleshooting.** Run `scripts/check-resources.ps1 -Name <error-keyword>` or search `<registry>/issues/` directly. Prefer a verified fix if one matches.
-- **Record verified fixes.** When an issue is likely to recur, record the original error, root cause, runnable fix, and verification method under `<registry>/issues/<short-description>-<keyword>.md`. Get the field format from `<registry>/README.md`. Only the main agent writes entries. Report findings without writing during read-only tasks.
+- **Identify recordable issues automatically.** Record an issue when any of the following apply:
+  - Caused by OS, shell, encoding, sandbox/permissions, dependency conflict, driver, or third-party tool behavior.
+  - Required more than one debugging round to isolate the root cause, or produced a misleading error message.
+  - Likely to recur in another project, on another host, or after a clean reinstall.
+- **Exclude noise.** Do not record general Q&A or design discussions, one-off typos or syntax slips, or project-specific business-logic bugs with no reusable environment or tooling lesson.
+- **Record verified fixes.** Save the original error, root cause, runnable fix, and verification method under `<registry>/issues/<short-description>-<keyword>.md`. Get the field format from `<registry>/README.md`. Only the main agent writes entries. Report findings without writing during read-only tasks.
 - **Track recurrences and unresolved issues.** Append a recurrence note with the date and environment changes to the original entry. Record workarounds as `Status: Worked Around`, or use `Status: Unresolved` and state what is blocking the fix.
