@@ -21,7 +21,7 @@ Read the matching reference before acting. When the user provides only an extern
 | Change the host environment, choose an installation root, modify PATH or the Windows Registry, configure startup, or document removal | [System environment](references/system-environment.md) |
 | Delegate or parallelize work, or review multi-file changes or written deliverables before delivery | [Review and subagents](references/review-and-subagents.md) |
 | Receive an external repository, archive, or documentation link, review or install an external project, or use the review exemption | [External projects](references/external-projects.md) |
-| Build a page, app screen, or component, or change its layout or visual style | [UI verification](references/ui-verification.md) |
+| Design or change any visual output or UI (pages, app screens, components, slides, posters, covers, charts, SVGs, or image compositions) | [Visual and UI design](references/ui-verification.md) |
 | Back up, archive, or export a conversation | [Chat archive](references/chat-archive.md) |
 
 ## 1. Before starting
