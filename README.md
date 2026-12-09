@@ -3,7 +3,7 @@
 A project workflow for coding agents such as Antigravity, Claude Code, Codex, Gemini CLI, and Cursor. Resolve trade-offs in this order: prevent damage, preserve rollback, minimize changes, keep changes traceable, then optimize for speed.
 
 - [Standing rules](rules/agent-work-standards.md) define when to load the skill and which requirements apply to every task.
-- [The skill](SKILL.md) covers planning, verification, review, and delivery. It links to task-specific references for resources, system changes, delegation, external projects, visual and UI design, and chat archives.
+- [The skill](SKILL.md) covers planning, verification, review, and delivery. It links to task-specific references for resources, system changes, delegation, external projects, visual and UI design, chat archives, and technical teaching.
 - [The optional resource registry](templates/reuseresource/README.md) tracks downloaded dependencies, models, generated images, and local services so agents can reuse them.
 
 ## Repository layout
@@ -19,7 +19,8 @@ agent-work-standards/
 │   ├── review-and-subagents.md
 │   ├── system-environment.md
 │   ├── ui-verification.md
-│   └── chat-archive.md
+│   ├── chat-archive.md
+│   └── teaching.md
 ├── rules/
 │   └── agent-work-standards.md
 └── templates/
