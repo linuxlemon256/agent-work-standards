@@ -1,13 +1,13 @@
 ---
 name: agent-work-standards
-description: "Apply this workflow before writing files, running scripts, installing dependencies, changing the system, configuring startup, or organizing data. It covers planning, verification, rollback, and delivery for project work."
+description: "Mandatory workflow before writing files, installing dependencies, downloading models/packages, starting local services, generating images, troubleshooting errors, changing the system, or configuring startup. Enforces checking and updating the ~/.reuseresource/ registry (read before acting, register before finishing), plus planning, verification, rollback, and delivery."
 ---
 
 # Agent Work Standards
 
 Resolve trade-offs in this order: **prevent damage, preserve rollback, minimize changes, make changes traceable, then optimize for speed**.
 
-- **Resource registry.** Use `~/.reuseresource/` as the shared asset registry outside the project root. It holds dependency entries, models, generated images, assets, and service entries. If it is absent, check local caches, processes, and ports and report that the registry was unavailable.
+- **Resource registry (HARD GATE: read first, write back before finishing).** `~/.reuseresource/` is the shared asset and issue registry outside the project root (`python/`, `native/`, `models/`, `images/`, `services/`, `projects/`, `issues/`). Before any install, download, service start/reuse, image generation, or troubleshooting, **always check the registry first** and report the check result. Before finishing, **always register or update** every reusable package, model, image, service, or verified fix you created, used, or discovered (read-only tasks report without writing) and explicitly report `Registry updates: …` (or `none`). Skipping this gate leaves the task incomplete. If `~/.reuseresource/` does not exist, check local caches, processes, and ports and state that the registry was unavailable.
 - **Chat archives.** Write to `~/.chat-archive/` only when the user explicitly requests a conversation backup, archive, or export. Follow the [chat archive reference](references/chat-archive.md).
 - **Lightweight exemption.** Use the standing rules configured for your tool to determine whether the preliminary reading requirement is waived. When it is, the four resource checks and the readiness gate may be skipped. All other applicable requirements still apply.
 
