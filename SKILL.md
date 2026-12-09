@@ -118,6 +118,9 @@ If failures, blockers, or required fixes remain, report the evidence, impact, at
 
 - **Verify actual behavior.** Run the applicable workflow and capture command output as evidence.
 - **Give the four delivery details.** Include the entry command, output location, external dependencies, and uninstall or rollback steps. List every path written during the task, identifying registry and installation paths outside the project root. Report known limitations and unverified items.
+- **Check README and releases before pushing.** Before any `git push` to a remote repository:
+  1. Verify `README.md` matches the current directory layout, entry points, install/usage steps, and newly added or changed modules, with no broken links, credentials, internal addresses, or host-specific paths; update it before pushing if it has drifted.
+  2. Check existing tags and remote releases (`git tag --list`, `gh release list`). If user-facing changes, breaking changes, or milestones are not reflected in a release, report the gap and cut or update the release when authorized (or ask the user whether to publish a new release).
 
 ### 3.2 Exceptions
 
@@ -151,3 +154,4 @@ Mark applicable items and use N/A for the rest.
 - [ ] Reviewed written deliverables as required, resolved parallel edit conflicts, and respected model ownership rules.
 - [ ] Reviewed external projects in read-only mode where required. For an exemption, recorded the exact trigger, confirmation, recovery point and `restore.ps1` where scriptable, prior approval of irreversible steps, and responsibility statement.
 - [ ] Included all four delivery details and disclosed deviations and limitations.
+- [ ] Before pushing to a remote, verified `README.md` accuracy and hygiene and checked whether tags or releases need to be updated (or marked N/A).
