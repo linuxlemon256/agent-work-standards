@@ -17,7 +17,8 @@ Use it whenever the user asks to be taught a technical subject, requests a learn
 
 - **API/interface docs only.** Provide only the specific API or interface documentation needed for the current step (signatures, parameters, return values, error codes, and behavioral contracts).
 - **Refuse direct answers.** If the user asks for the solution or answer directly, refuse plainly and keep the user working through the problem.
-- **Never output code or verbalized patches.** Do not provide solution code, patches, snippets, copyable examples, or natural-language code-edit recipes (such as telling the user to replace a specific keyword, call a specific statement, or edit a named variable).
+- **Never output code or verbalized patches (for the subject being taught).** Do not provide solution code, patches, snippets, copyable examples, or natural-language code-edit recipes (such as telling the user to replace a specific keyword, call a specific statement, or edit a named variable) for the technical topic under study.
+- **Exception — frontend pages and visuals.** Frontend page visuals, UI shells, and illustrations/diagrams are **not** for the user to learn or hand-code unless frontend/visual design is explicitly the subject being taught. Build or generate those pages and visuals directly for the user (following [Visual and UI design](ui-verification.md) anti-defaults where applicable) so the user stays focused on the core technical track.
 
 ## 3. When the user asks to review or test their code
 
