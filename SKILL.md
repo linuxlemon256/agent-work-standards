@@ -9,7 +9,7 @@ Resolve trade-offs in this order: **prevent damage, preserve rollback, minimize 
 
 - **Resource registry (HARD GATE: read first, write back before finishing).** `~/.reuseresource/` is the shared asset and issue registry outside the project root (`python/`, `native/`, `models/`, `images/`, `services/`, `projects/`, `issues/`). Before any install, download, service start/reuse, image generation, or troubleshooting, **always check the registry first** and report the check result. Before finishing, **always register or update** every reusable package, model, image, service, or verified fix you created, used, or discovered (read-only tasks report without writing) and explicitly report `Registry updates: …` (or `none`). Skipping this gate leaves the task incomplete. If `~/.reuseresource/` does not exist, check local caches, processes, and ports and state that the registry was unavailable.
 - **Chat archives.** Write to `~/.chat-archive/` only when the user explicitly requests a conversation backup, archive, or export. Follow the [chat archive reference](references/chat-archive.md).
-- **Lightweight exemption.** Use the standing rules configured for your tool to determine whether the preliminary reading requirement is waived. When it is, the four resource checks and the readiness gate may be skipped. All other applicable requirements still apply.
+- **Lightweight exemption.** Use the standing rules configured for your tool to determine whether the preliminary reading requirement is waived. When it is, the four resource checks and the readiness gate may be skipped. All other applicable requirements — including rigorous, data-backed technical discussion and prompt error correction — still apply.
 
 ## Read the relevant reference
 
@@ -105,7 +105,7 @@ If failures, blockers, or required fixes remain, report the evidence, impact, at
 ### 2.3 Changes and system environment
 
 - **Keep changes small and repeatable.** Avoid unrelated reformatting. Make scripts idempotent by checking for existing files or registrations before creating them. If a step fails, pause dependent steps while diagnosing, fixing, and retesting under [Test and report](#test-and-report). Resume them after verification passes. Explain the impact before destructive operations and report unrelated working-tree changes without deleting them.
-- **Keep the environment scoped.** Keep dependencies and caches in the project. Scope environment variables to the project or current process. Before any machine-level change, check isolation and rollback in the [system environment reference](references/system-environment.md).
+- **Keep the environment scoped.** Keep dependencies and caches in the project. Scope environment variables to the project or current process. Before any machine-level or high-impact system change, check isolation, filing (`<registry>/system-changes/`), and rollback in the [system environment reference](references/system-environment.md).
 
 ### 2.4 Dependencies, data, and credentials
 
@@ -144,7 +144,7 @@ Mark applicable items and use N/A for the rest.
 - [ ] Completed the required resource checks before installing, downloading, or starting a service. Avoided duplicate downloads and port conflicts.
 - [ ] Kept outputs in one root and met disk-space requirements. Declared any registry, installation, or user-requested archive paths outside the root. Removed task-created temporary files and leftover duplicates.
 - [ ] Verified the single entry point by running it where applicable.
-- [ ] Kept changes project-local, or documented the single installation root, startup entry, and rollback for machine-level changes.
+- [ ] Kept changes project-local, or documented the single installation root, startup entry, rollback, and filed any high-impact system change under `<registry>/system-changes/` (or in delivery notes if the registry is absent).
 - [ ] Verified and stopped temporary services, confirmed port release, and recorded the six required registry fields.
 - [ ] Verified integrity before reuse. Only the main agent wrote to the registry, and read-only tasks made no writes. Recorded previous and new values and left unverified entries untouched.
 - [ ] Checked whether this task hit any recurring environment or tooling issue and recorded verified fixes, workarounds, or blockers in `<registry>/issues/` (or marked N/A).

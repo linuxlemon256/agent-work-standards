@@ -31,3 +31,17 @@ Use this reference with [Changes and system environment](../SKILL.md#23-changes-
 - Check the Startup folder, `HKCU\...\Run`, and Task Scheduler for existing registrations. Prefer a scheduled task where suitable because it can be inspected, disabled, and logged.
 - Point the service or task to the same entry-point `.ps1` or `.exe`. Keep the path and arguments in one place.
 - Provide the exact `schtasks /delete` or `sc delete` command in the delivery notes.
+
+## Filing high-impact system changes
+
+Any operation with significant or persistent impact on the host **must be filed** under `<registry>/system-changes/` (or included in full in the delivery notes when `~/.reuseresource/` is absent).
+
+- **Operations that require filing:**
+  - Modifying user-level or system-level `PATH` or persistent environment variables.
+  - Editing the Windows Registry, `/etc/`, `hosts`, firewall, proxy, or system-wide service/network configuration.
+  - Creating, modifying, or removing startup entries (Windows services, scheduled tasks, Startup/Run keys, systemd units, cron jobs).
+  - Installing, upgrading, or uninstalling machine-level software, drivers, runtimes, or global packages (`winget`, `choco`, `msiexec`, `apt`, `brew`, `npm -g`, etc.).
+  - Changing host permissions/ACLs, user groups, disk mounts, global symlinks, or performing irreversible system-level cleanup/migration.
+- **File naming:** `<registry>/system-changes/YYYYMMDD-HHMMSS-<short-topic>.md` (lowercase kebab-case). Never overwrite or delete historical records.
+- **Required fields** (format defined in `<registry>/README.md`): `Date`, `Recorded By`, `Category`, `Operation`, `Impact Scope`, `Before State` (original values or backup path), `Rollback` (runnable undo commands, plus any irreversible parts and recovery options), and `Status` (`Applied` / `Rolled Back` / `Partially Reverted`).
+- **Lifecycle:** State impact and rollback before executing; write the filing record immediately after execution (only the main agent writes; pure read-only tasks do not write); report the filed path in the delivery notes. When a change is later reverted, append a rollback note and update `Status: Rolled Back` instead of deleting the file.

@@ -108,7 +108,7 @@ Get-ChildItem -LiteralPath '.\templates\reuseresource' -File | ForEach-Object {
 | 模块 | 触发场景 | 核心覆盖内容 |
 | :--- | :--- | :--- |
 | [resource-registry.md](references/resource-registry.md) | 装包、下模型/文件、启停服务、生图或排错 | 完整性校验复用、6 字段服务登记、7 字段模型登记、`issues/` 故障经验库 |
-| [system-environment.md](references/system-environment.md) | 修改系统环境、PATH、注册表或开机自启 | 单一安装根、单一自启入口、精确卸载命令 |
+| [system-environment.md](references/system-environment.md) | 修改系统环境、PATH、注册表或开机自启 | 单一安装根、单一自启入口、`system-changes/` 重大系统变更备案、精确卸载命令 |
 | [review-and-subagents.md](references/review-and-subagents.md) | 多文件改动、内容型交付物或并行委派 | 交付前只读复核、写入范围隔离、模型分级所有权 |
 | [external-projects.md](references/external-projects.md) | 收到外部仓库、压缩包或文档链接 | 默认只读审查、中英精确免审触发词、握手确认与 `restore.ps1` 复原点 |
 | [ui-verification.md](references/ui-verification.md) | 设计或修改任何视觉产物与前端 UI | 视觉方向先行、静态与响应式校验、去模板化审美约束 |

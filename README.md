@@ -108,7 +108,7 @@ The checker supports both English and legacy Chinese registry field names. **Nev
 | Module | Triggered When | Key Coverage |
 | :--- | :--- | :--- |
 | [resource-registry.md](references/resource-registry.md) | Installing packages, downloading models/files, starting/stopping services, generating images, or troubleshooting | Integrity-verified reuse, 6-field service records, 7-field model records, auto-detected `issues/` logging |
-| [system-environment.md](references/system-environment.md) | Changing host environment, PATH, Registry, or startup | Single installation root, single startup entry, exact uninstall commands |
+| [system-environment.md](references/system-environment.md) | Changing host environment, PATH, Registry, or startup | Single installation root, single startup entry, high-impact `system-changes/` filings, exact uninstall commands |
 | [review-and-subagents.md](references/review-and-subagents.md) | Multi-file changes, written deliverables, or parallel delegation | Read-only pre-delivery review, non-overlapping write scopes, model ownership |
 | [external-projects.md](references/external-projects.md) | Given an external repo, archive, or docs URL | Read-only default review, exact bilingual exemption triggers, confirmation handshake, `restore.ps1` |
 | [ui-verification.md](references/ui-verification.md) | Designing or changing any visual output or UI | Direction first, responsive/static visual checks, anti-default aesthetic constraints |

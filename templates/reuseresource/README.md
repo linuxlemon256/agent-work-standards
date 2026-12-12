@@ -15,10 +15,11 @@ Record downloaded dependencies and their local paths, including wheels, conda pa
 |-- services/      # Local services, ports, and start/stop commands
 |-- projects/      # Reusable project skeletons and templates
 |-- issues/        # Issues and verified fixes
+|-- system-changes/ # High-impact host/system change filings and rollback records
 `-- _backup/       # Review exemption recovery points. Keep timestamped entries for seven days
 ```
 
-The registry categories are `python/`, `native/`, `models/`, `images/`, `services/`, `projects/`, and `issues/`. Document a new category here before creating it.
+The registry categories are `python/`, `native/`, `models/`, `images/`, `services/`, `projects/`, `issues/`, and `system-changes/`. Document a new category here before creating it.
 
 ## Entry filenames
 
@@ -257,3 +258,24 @@ Record the original error text so later searches can find the issue by keyword.
 4. If the issue recurs, append a recurrence note with the date and environment changes to the existing file.
 5. Mark workarounds `Status: Worked Around` and record the steps. If it cannot be fixed, mark `Unresolved` and explain the blocker.
 6. Search `issues/` before troubleshooting. `check-resources.ps1 -Name <error-keyword>` includes this lookup.
+
+## System change records (`system-changes/`)
+
+Record every high-impact host or system change (global PATH/env vars, Registry or `/etc/` edits, startup registrations, machine-level installs/uninstalls, permissions/ACL, or global symlinks) so the host stays auditable and reversible.
+
+```markdown
+# 20261212-193000-add-ffmpeg-to-path
+
+- Date: 2026-12-12 19:30:00
+- Recorded By: <model or session label>
+- Category: PATH | Registry | Startup | System Config | Machine Install | Permissions | Other
+- Operation: <exact action and commands run>
+- Impact Scope: <affected PATH/env vars, Registry keys, services/tasks, or system paths>
+- Before State: <original values or backup file path, e.g. reg export or _backup/ path>
+- Rollback: <exact runnable commands to revert; explicitly list any irreversible parts>
+- Status: Applied
+```
+
+1. Use `YYYYMMDD-HHMMSS-<short-topic>.md` in lowercase kebab-case.
+2. Never delete or overwrite historical filings. When reverted, update `Status: Rolled Back` (or `Partially Reverted`) and append a rollback note with the date.
+3. Include the filed record path in the delivery notes.
