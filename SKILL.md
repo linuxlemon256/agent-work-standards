@@ -19,7 +19,7 @@ Read the matching reference before acting. When the user provides only an extern
 |---|---|
 | Install dependencies, download models or large files, start or stop local services, generate images, collect assets, troubleshoot or record issues, or use the registry | [Resource registry](references/resource-registry.md). See `<registry>/README.md` for fields and `scripts/check-resources.ps1` for checks. |
 | Change the host environment, choose an installation root, modify PATH or the Windows Registry, configure startup, or document removal | [System environment](references/system-environment.md) |
-| Delegate or parallelize work, or review multi-file changes or written deliverables before delivery | [Review and subagents](references/review-and-subagents.md) |
+| Delegate, parallelize, speed up / run in swarm mode, or review multi-file changes or written deliverables before delivery | [Review and subagents](references/review-and-subagents.md) |
 | Receive an external repository, archive, or documentation link, review or install an external project, or use the review exemption | [External projects](references/external-projects.md) |
 | Design or change any visual output or UI (pages, app screens, components, slides, posters, covers, charts, SVGs, or image compositions) | [Visual and UI design](references/ui-verification.md) |
 | Back up, archive, or export a conversation | [Chat archive](references/chat-archive.md) |

@@ -4,7 +4,7 @@ Resolve trade-offs in this order: **prevent damage, preserve rollback, minimize 
 
 ## When to load the skill
 
-Before writing files, editing code, installing dependencies, downloading packages or models, starting or stopping services, generating images, troubleshooting errors, changing the system, configuring startup, or working with external projects, read the full agent-work-standards `SKILL.md`. Read the references required by the task and use the skill's final checklist before delivery.
+Before writing files, editing code, installing dependencies, downloading packages or models, starting or stopping services, generating images, troubleshooting errors, changing the system, configuring startup, speeding up work via swarm parallelization, or working with external projects, read the full agent-work-standards `SKILL.md`. Read the references required by the task and use the skill's final checklist before delivery.
 
 You may skip this initial reading only for read-only work with no side effects, comment- or documentation-only edits, or edits limited to files created for the current task. The last two cases must be locally reversible and must not affect permissions, sensitive data, persistent configuration, or external systems.
 
