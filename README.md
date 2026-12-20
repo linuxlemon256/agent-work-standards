@@ -25,8 +25,8 @@
 
 ```mermaid
 flowchart LR
-    L1["Layer 1: Standing Rules (~24 lines, always on)"]
-    L2["Layer 2: SKILL.md + 7 Reference Modules (on-demand)"]
+    L1["Layer 1: Standing Rules (~18 lines, always on)"]
+    L2["Layer 2: SKILL.md + 10 Flat Reference Modules (on-demand)"]
     L3["Layer 3: ~/.reuseresource/ + check-resources.ps1 (optional)"]
 
     L1 -- "Triggers before risky work" --> L2
@@ -35,7 +35,7 @@ flowchart LR
 
 ### Why This 3-Layer Architecture?
 
-1. **Lightweight Standing Rules (`rules/agent-work-standards.md`)** — Always loaded (~24 lines). Enforces non-negotiable safety boundaries, mandatory `~/.reuseresource/` read/write gates, and triggers loading the full skill before risky work.
+1. **Lightweight Standing Rules (`rules/agent-work-standards.md`)** — Always loaded (~18 lines). Enforces non-negotiable safety boundaries, mandatory `~/.reuseresource/` read/write gates, pre-task sizing, and requires loading `SKILL.md` plus matching references in parallel before engineering work.
 2. **On-Demand Skill & References (`SKILL.md` + `references/`)** — Loaded only when needed. Keeps routine chat cheap while supplying detailed procedures for planning, testing, rollback, delivery, visual design, external project vetting, and technical coaching.
 3. **Optional Local Resource Registry (`templates/reuseresource/` + `scripts/check-resources.ps1`)** — Tracks local packages, models, generated images, services, and verified issue fixes so agents reuse local assets instead of redownloading or colliding on ports.
 
@@ -103,13 +103,16 @@ The checker supports both English and legacy Chinese registry field names. **Nev
 
 ---
 
-## Reference Modules (7)
+## Reference Modules (10)
 
 | Module | Triggered When | Key Coverage |
 | :--- | :--- | :--- |
-| [resource-registry.md](references/resource-registry.md) | Installing packages, downloading models/files, starting/stopping services, generating images, or troubleshooting | Integrity-verified reuse, 6-field service records, 7-field model records, auto-detected `issues/` logging |
+| [resource-registry.md](references/resource-registry.md) | Installing packages, downloading models/files, starting/stopping services, generating images, troubleshooting, or `gate-guard` | Integrity-verified reuse, 6-field service records, 7-field model records, auto-detected `issues/` logging, `gate-guard` |
+| [planning-and-testing.md](references/planning-and-testing.md) | Adding, editing, or removing 2+ target files, or multi-round debugging | Pre-write plan, 5-round testing loop, repeated-failure diagnosis, round reports |
+| [swarm-mode.md](references/swarm-mode.md) | Large divisible tasks (auto-trigger) or user-requested speedup / swarm mode | Depth-2 maximum parallelism, Parent ↔ Depth-1 & peer mesh communication, disjoint write scopes |
+| [review-and-subagents.md](references/review-and-subagents.md) | Pre-delivery review (multi-file or written deliverables), normal delegation, or model ownership | Read-only pre-delivery review, long-running delegation, model edit permissions |
 | [system-environment.md](references/system-environment.md) | Changing host environment, PATH, Registry, or startup | Single installation root, single startup entry, high-impact `system-changes/` filings, exact uninstall commands |
-| [review-and-subagents.md](references/review-and-subagents.md) | Multi-file changes, written deliverables, parallel delegation, or speed-critical swarm mode | Read-only pre-delivery review, depth-2 swarm parallelism with peer sync, non-overlapping write scopes, model ownership |
+| [git-and-release.md](references/git-and-release.md) | Pushing to a remote (`git push`) or managing tags/releases | Pre-push README hygiene & presentation standards, tag/release sync check |
 | [external-projects.md](references/external-projects.md) | Given an external repo, archive, or docs URL | Read-only default review, exact bilingual exemption triggers, confirmation handshake, `restore.ps1` |
 | [ui-verification.md](references/ui-verification.md) | Designing or changing any visual output or UI | Direction first, responsive/static visual checks, anti-default aesthetic constraints |
 | [chat-archive.md](references/chat-archive.md) | User explicitly asks to back up or export a conversation | Structured export into `~/.chat-archive/` without polluting project roots |
@@ -131,20 +134,24 @@ The checker supports both English and legacy Chinese registry field names. **Nev
 
 ```text
 agent-work-standards/
-├── SKILL.md                             # Core workflow and reference router (on-demand)
+├── SKILL.md                             # Slim engineering baseline and flat multi-label router (on-demand)
 ├── rules/
-│   └── agent-work-standards.md          # Lightweight always-on standing rules (~24 lines)
+│   └── agent-work-standards.md          # Lightweight always-on standing rules (~18 lines)
 ├── scripts/
 │   └── check-resources.ps1              # Pre-action checker for issues, assets, and ports (PowerShell)
 ├── references/
-│   ├── resource-registry.md             # Local service reuse, asset/model/image registration & issues/
-│   ├── system-environment.md            # Machine-level installation roots, startup & clean uninstall
-│   ├── review-and-subagents.md          # Pre-delivery review, subagent delegation & model ownership
+│   ├── resource-registry.md             # Local service reuse, asset/model/image registration, issues/ & gate-guard
+│   ├── planning-and-testing.md          # Pre-write planning, 5-round testing loop & round reports
+│   ├── swarm-mode.md                    # Pre-task sizing, depth-2 swarm parallelism & peer sync
+│   ├── review-and-subagents.md          # Pre-delivery review, normal subagent delegation & model ownership
+│   ├── system-environment.md            # Machine-level installation roots, startup & system-changes/ filings
+│   ├── git-and-release.md               # Pre-push README standards & tag/release sync
 │   ├── external-projects.md             # External vetting, exact exemption triggers & recovery points
 │   ├── ui-verification.md               # Visual & UI design verification constraints
 │   ├── chat-archive.md                  # Explicit conversation backup to ~/.chat-archive/
 │   └── teaching.md                      # Technical coaching & 4-stage syllabus
 ├── templates/reuseresource/             # Optional initial templates for ~/.reuseresource/
+├── tests/routing-cases.md               # Maintainer-only routing regression cases (not loaded at runtime)
 ├── README.md / README.zh-CN.md          # Bilingual documentation
 └── LICENSE                              # MIT License
 ```

@@ -25,7 +25,7 @@ Follow the same sequence when adding or checking information, such as filling ga
    - **Is there a better approach?** Propose a concrete option and explain its effect on correctness, risk, scope, or maintenance cost.
 
 2. The subagent identifies the relevant file or evidence location and suggests specific fixes or checks. It answers each question explicitly, even if it finds no issue. One review may cover both written deliverables and multi-file changes if it covers the criteria for both.
-3. The main agent verifies each finding. While rounds remain under the [test and report rules](../SKILL.md#test-and-report), address confirmed issues and missing checks within scope, then rerun affected checks. Adopt a better approach only if it is within scope and offers a clear benefit.
+3. The main agent verifies each finding. While rounds remain under [Planning, testing, and verification](planning-and-testing.md#3-test-and-report-loop), address confirmed issues and missing checks within scope, then rerun affected checks. Adopt a better approach only if it is within scope and offers a clear benefit.
 
    - **Review after fixes.** If a fix adds a deliverable file or changes a public interface, persisted format, configuration default, or concurrency ordering, run one targeted, read-only follow-up review after retesting. The main agent retests and records other internal fixes.
    - **When the round limit has been reached.** Continue the read-only review and verify its findings. Before any round beyond five, use the exception in the main skill and count the new round toward the same total. If the testing loop ends with required fixes outstanding, record the evidence, impact, and incomplete status.
@@ -41,7 +41,7 @@ Follow the same sequence when adding or checking information, such as filling ga
 - Include the goal, constraints, output format, and acceptance criteria in each assignment. Specify the project root, restrictions on global changes, and who must stop any services they start. Provide paths and background because the subagent may lack the main conversation.
 - Frame review assignments around finding faults. Avoid suggesting that the work is already correct.
 - The main agent integrates the results, inspects changes, runs checks, removes duplicates, and aligns the style. Verify subagent conclusions before relying on them.
-- Match the number of agents to the benefit. Three to five parallel agents is common in normal mode; beyond that, coordination can outweigh the benefit unless **Swarm mode** below is active.
+- Match the number of agents to the benefit. Three to five parallel agents is common in normal mode; for large divisible tasks or user-requested speedup, use [Swarm mode](swarm-mode.md).
 - If a subagent times out or fails, finish its part or reassign it while keeping the main work moving. Record assignments and conclusions.
 
 ### Delegate long-running work as a unit
@@ -53,19 +53,7 @@ Follow the same sequence when adding or checking information, such as filling ga
 - When the subagent finishes, inspect the results, run verification, and report the outcome.
 - Keep work that requires frequent user clarification with the main agent.
 
-### Swarm mode (depth-2 maximum parallelism)
-
-Activate **Swarm mode** whenever the user asks to **speed up, finish as fast as possible, maximize parallelism, or explicitly invokes swarm mode**.
-
-- **Maximize parallel fan-out.** Lift the normal 3–5 agent soft cap and spawn as many parallel subagents as the task can cleanly split into independent units (keeping disjoint write scopes so every file belongs to one writer).
-- **Two-level hierarchy (depth = 2, hard cap):**
-  - **Depth 0 (Parent / Coordinator):** Decomposes the top-level goal, assigns disjoint scopes and acceptance criteria, stays in continuous communication with all Depth-1 subagents, integrates outputs, runs final verification, and remains the sole writer to `~/.reuseresource/`.
-  - **Depth 1 (Domain Leads):** Own major modules or workstreams and spawn Depth-2 workers to parallelize fine-grained subtasks inside their scope.
-  - **Depth 2 (Leaf Workers):** Execute concrete leaf tasks and report back to their Depth-1 lead. **Depth 2 is the hard limit — Depth-2 agents must never spawn Depth-3 subagents.**
-- **Active vertical and peer communication:**
-  - **Parent ↔ Depth-1:** Maintain ongoing two-way communication throughout execution to sync progress, blockers, interface changes, and reprioritizations — do not fire-and-forget.
-  - **Depth-1 ↔ Depth-1 (peer mesh):** Provide Depth-1 subagents with peer identifiers/handles so they actively communicate with each other to align cross-module contracts, shared schemas, dependencies, and integration boundaries before finishing.
-  - **Host capability fallback:** If the current host tool does not support nested Depth-2 spawning or direct peer messaging, fall back to maximum Depth-1 fan-out with the Parent relaying cross-agent updates, and note the platform limitation in the delivery report.
+*(For depth-2 maximum parallelism, pre-task sizing auto-triggers, and peer communication, see [Swarm mode](swarm-mode.md).)*
 
 ## Model roles and edit permissions
 

@@ -81,3 +81,12 @@ In `<registry>/models/`, record these seven fields. Before downloading, match by
 - **Exclude noise.** Do not record general Q&A or design discussions, one-off typos or syntax slips, or project-specific business-logic bugs with no reusable environment or tooling lesson.
 - **Record verified fixes.** Save the original error, root cause, runnable fix, and verification method under `<registry>/issues/<short-description>-<keyword>.md`. Get the field format from `<registry>/README.md`. Only the main agent writes entries. Report findings without writing during read-only tasks.
 - **Track recurrences and unresolved issues.** Append a recurrence note with the date and environment changes to the original entry. Record workarounds as `Status: Worked Around`, or use `Status: Unresolved` and state what is blocking the fix.
+
+### 7. Tool-level guard (`gate-guard`)
+
+On hosts where `gate-guard` is enabled, the plugin intercepts supported shell tool calls that look like installs or downloads (`pip install`, `npm i`, `pnpm add`, `git clone`, `docker pull`, `winget install`, `msiexec`, and similar) and refuses them unless `scripts/check-resources.ps1 -WriteStamp` ran within the last 15 minutes.
+
+- Verify whether the guard is enabled and which entry points it covers before relying on it; the pre-action registry check applies regardless of tool coverage.
+- If the guard reports a missing or expired stamp, run `scripts/check-resources.ps1 -WriteStamp` and retry. Never reroute the command through another tool to dodge the guard.
+- If the registry is absent or the stamp cannot be written, report the blocker.
+- Disable host-wide: set `DSH_GATE_GUARD_OFF=1` in the host process environment and restart it.

@@ -25,8 +25,8 @@
 
 ```mermaid
 flowchart LR
-    L1["第一层：常驻精简规则（~24 行，始终生效）"]
-    L2["第二层：SKILL.md + 7 个参考模块（按需加载）"]
+    L1["第一层：常驻精简规则（~18 行，始终生效）"]
+    L2["第二层：SKILL.md + 10 个扁平参考模块（按需并行加载）"]
     L3["第三层：~/.reuseresource/ + check-resources.ps1（可选登记表）"]
 
     L1 -- "高风险任务触发加载" --> L2
@@ -35,7 +35,7 @@ flowchart LR
 
 ### 为什么采用三层架构？
 
-1. **轻量常驻规则（`rules/agent-work-standards.md`）**：始终加载（仅约 24 行），负责守住不可妥协的安全底线、`~/.reuseresource/` 读写硬闸，并在执行有风险的操作前触发加载完整 Skill。
+1. **轻量常驻规则（`rules/agent-work-standards.md`）**：始终加载（约 18 行），负责守住不可妥协的安全底线、`~/.reuseresource/` 读写硬闸、开工体量评估，并要求工程任务必读 `SKILL.md` 且并行加载命中的专项模块。
 2. **按需加载技能与参考手册（`SKILL.md` + `references/`）**：仅在需要时读取，避免日常对话浪费 Token，同时为规划、测试、回滚、交付、UI 视觉验收、外部项目审查与技术教学提供详细 SOP。
 3. **可选本机资源登记表（`templates/reuseresource/` + `scripts/check-resources.ps1`）**：记录本机依赖包、模型、生成图片、常驻服务端口与已验证排错经验（`issues/`），防止重复下载与端口冲突。
 
@@ -103,13 +103,16 @@ Get-ChildItem -LiteralPath '.\templates\reuseresource' -File | ForEach-Object {
 
 ---
 
-## 7 个参考模块
+## 10 个参考模块
 
 | 模块 | 触发场景 | 核心覆盖内容 |
 | :--- | :--- | :--- |
-| [resource-registry.md](references/resource-registry.md) | 装包、下模型/文件、启停服务、生图或排错 | 完整性校验复用、6 字段服务登记、7 字段模型登记、`issues/` 故障经验库 |
+| [resource-registry.md](references/resource-registry.md) | 装包、下模型/文件、启停服务、生图、排错或 `gate-guard` | 完整性校验复用、6 字段服务登记、7 字段模型登记、`issues/` 故障经验库、`gate-guard` |
+| [planning-and-testing.md](references/planning-and-testing.md) | 增删改 2 个及以上目标文件，或进入多轮测试排错循环 | 写前计划、5 轮测试循环、连续失败根因校验、轮次报告 |
+| [swarm-mode.md](references/swarm-mode.md) | 大任务自动触发，或用户要求提速 / 蜂群模式 | 深度 2 最大并发、父↔深度 1 与同级互信沟通、写入范围互斥 |
+| [review-and-subagents.md](references/review-and-subagents.md) | 交付前复核（多文件或内容型交付物）、常规委派或模型所有权 | 交付前只读复核、长任务整包外派、模型分级修改权限 |
 | [system-environment.md](references/system-environment.md) | 修改系统环境、PATH、注册表或开机自启 | 单一安装根、单一自启入口、`system-changes/` 重大系统变更备案、精确卸载命令 |
-| [review-and-subagents.md](references/review-and-subagents.md) | 多文件改动、内容型交付物、并行委派或提速/蜂群模式 | 交付前只读复核、深度 2 蜂群并发与同级互信协调、写入范围隔离、模型分级所有权 |
+| [git-and-release.md](references/git-and-release.md) | 向远端推送（`git push`）或管理 Tag / Release | 推送前标杆 README 核验、Tag 与 GitHub Release 同步检查 |
 | [external-projects.md](references/external-projects.md) | 收到外部仓库、压缩包或文档链接 | 默认只读审查、中英精确免审触发词、握手确认与 `restore.ps1` 复原点 |
 | [ui-verification.md](references/ui-verification.md) | 设计或修改任何视觉产物与前端 UI | 视觉方向先行、静态与响应式校验、去模板化审美约束 |
 | [chat-archive.md](references/chat-archive.md) | 用户明确要求备份或导出对话记录 | 结构化导出至 `~/.chat-archive/`，不污染项目根 |
@@ -131,20 +134,24 @@ Get-ChildItem -LiteralPath '.\templates\reuseresource' -File | ForEach-Object {
 
 ```text
 agent-work-standards/
-├── SKILL.md                             # 核心作业规程与参考模块路由（按需加载）
+├── SKILL.md                             # 精简工程基线与扁平多标签路由（按需加载）
 ├── rules/
-│   └── agent-work-standards.md          # 轻量常驻规则（约 24 行）
+│   └── agent-work-standards.md          # 轻量常驻规则（约 18 行）
 ├── scripts/
 │   └── check-resources.ps1              # 故障库、资产与端口前置检查脚本（PowerShell）
 ├── references/
-│   ├── resource-registry.md             # 本地服务复用、资产/模型/图片登记与 issues/
-│   ├── system-environment.md            # 机器级安装根、开机自启与彻底卸载
-│   ├── review-and-subagents.md          # 交付前复核、子代理分工与模型所有权
+│   ├── resource-registry.md             # 本地服务复用、资产/模型/图片登记、issues/ 与 gate-guard
+│   ├── planning-and-testing.md          # 写前计划、5 轮测试循环与轮次报告
+│   ├── swarm-mode.md                    # 开工体量评估、深度 2 蜂群并发与同级互通
+│   ├── review-and-subagents.md          # 交付前复核、常规子代理委派与模型所有权
+│   ├── system-environment.md            # 机器级安装根、开机自启与 system-changes/ 备案
+│   ├── git-and-release.md               # 推送前 README 标杆核验与 Release 同步
 │   ├── external-projects.md             # 外部项目审查、免审触发词与复原点
 │   ├── ui-verification.md               # 视觉与 UI 设计验收约束
 │   ├── chat-archive.md                  # 显式对话备份至 ~/.chat-archive/
 │   └── teaching.md                      # 技术教学与四阶段大纲
 ├── templates/reuseresource/             # ~/.reuseresource/ 可选初始化模板
+├── tests/routing-cases.md               # 维护者路由回归测试用例（运行时不加载）
 ├── README.md / README.zh-CN.md          # 中英文双语文档
 └── LICENSE                              # MIT 开源协议
 ```
