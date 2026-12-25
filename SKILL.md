@@ -17,7 +17,7 @@ Load `SKILL.md` as the engineering baseline and read **all** matching references
 | Trigger / Phase | Required reference |
 |---|---|
 | Install packages, download models/files, start/stop services, generate images, troubleshoot/record `issues/`, use `~/.reuseresource/`, or `gate-guard` | [Resource registry](references/resource-registry.md) (`scripts/check-resources.ps1`, `<registry>/README.md`) |
-| Add, edit, or remove **2+ target files**, or enter a multi-round test/debug loop | [Planning and testing](references/planning-and-testing.md) |
+| Any **non-trivial task** (2+ target files, complex single-file change, new feature, refactor, or multi-round test/debug loop) — **present detailed plan & wait for approval before writing** | [Planning and testing](references/planning-and-testing.md) |
 | Task is **large and divisible** (pre-task sizing) or user asks for speed / swarm mode | [Swarm mode](references/swarm-mode.md) |
 | Pre-delivery review (multi-file or written deliverables), normal subagent delegation, or model ownership | [Review and subagents](references/review-and-subagents.md) |
 | Change host environment, PATH, Registry, startup, machine installs, or file high-impact `system-changes/` | [System environment](references/system-environment.md) |
@@ -44,7 +44,7 @@ Without the script, check manually: (1) `<registry>/issues/` before troubleshoot
 - **Read before changing:** Inspect existing structure and configs. Secure rollback before in-place edits (Git baseline only for tracked files with no staged/unstaged changes; otherwise back up to `<root>/.tmp/<task>/`).
 - **Align five items:** Goal, acceptance criteria, scope/exclusions, constraints, and delivery format. Fill routine gaps with stated defaults; ask 2–4 focused questions with options when ambiguity changes scope, authorization, irreversibility, or acceptance criteria.
 - **Readiness gate:** Confirm unambiguous goal, I/O boundaries, failure handling, available dependencies, and testable acceptance criteria before acting (or explicitly declare exploratory work with assumptions).
-- **Pre-task sizing:** Estimate target file count, independent modules, and workload before starting. Load [Planning and testing](references/planning-and-testing.md) for 2+ target files, and proactively load [Swarm mode](references/swarm-mode.md) when large and divisible.
+- **Pre-task sizing & plan gate:** Estimate target file count, independent modules, and workload before starting. For any non-trivial task (2+ target files or complex single-file change), load [Planning and testing](references/planning-and-testing.md), present a detailed plan, and **wait for user approval before the first write** (unless immediate execution was explicitly requested). Proactively load [Swarm mode](references/swarm-mode.md) when large and divisible.
 
 ## 2. Core engineering standards
 

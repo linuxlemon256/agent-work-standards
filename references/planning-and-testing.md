@@ -1,12 +1,13 @@
 # Planning, Testing, and Verification
 
-Read this reference before the first write whenever a task adds, edits, or removes **two or more target files** (temporary working files do not count), or when entering a multi-round debugging and testing loop.
+Read this reference before the first write whenever a task is **non-trivial** — including adding, editing, or removing **two or more target files** (temporary working files do not count), any **complex single-file logic/architecture/config change**, new feature, refactor, system change, or multi-round debugging and testing loop.
 
-## 1. Plan before writing
+## 1. Detailed plan and approval gate before writing
 
-- Show the user a concrete plan before the first write. Each entry must identify: target files, purpose, runnable check or reproducible inspection, pass criteria, and status.
+- **Present a detailed plan and wait for approval.** Before making the first write or executing state-changing commands, output a concrete, detailed plan and **stop to wait for explicit user confirmation** — do **not** present a plan and start editing files in the same turn. Only skip waiting when the user explicitly states in the current message to execute immediately (e.g., "just do it" or "try it first").
+- **Required plan details:** Every plan entry must identify: target files, specific design/change approach, dependencies or risks, runnable check or reproducible inspection, pass criteria, rollback approach, and status.
 - Reuse an existing task list when available. Group equivalent changes only if the full file list and check coverage are recorded.
-- Before starting, look for missing steps and smaller viable changes, and verify high-risk assumptions. Update the plan and explain any scope change before acting on it.
+- Before starting, look for missing steps and smaller viable changes, and verify high-risk assumptions. Update the plan and re-confirm any material scope change before acting on it.
 - For medium or large tasks, plan three to seven stages with a goal, deliverable, and acceptance check for each. Keep at most two items active on the main workstream.
 - For work that may span sessions, record verified evidence, failed attempts, the round count, open items, and the next action in the same list, and verify that checkpoint when resuming.
 
